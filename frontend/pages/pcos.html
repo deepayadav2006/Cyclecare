@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCOS Awareness Hub — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Condition Awareness</span>
+          <h1>PCOS Awareness Hub</h1>
+          <p>Balanced educational overview on Polycystic Ovary Syndrome, tracking, and doctor preparation.</p>
+        </div>
+        <a href="/doctor-prep" class="btn btn-primary">Prepare Doctor Visit</a>
+      </div>
+
+      <div class="alert alert-info mb-4">
+        <strong>Important Clarity:</strong> CycleCare cannot diagnose PCOS or any medical condition. Only a qualified healthcare professional can evaluate symptoms, hormone labs, and ultrasound findings to make a diagnosis.
+      </div>
+
+      <div class="grid-2 mb-4">
+        <section class="card"><div class="card-body">
+          <h3>What Is PCOS?</h3>
+          <p class="text-muted">Polycystic Ovary Syndrome (PCOS) is a common hormonal and metabolic condition affecting people of reproductive age. Despite the name, not everyone with PCOS has ovarian cysts—clinicians typically look at patterns such as irregular ovulation, elevated androgen signs or lab levels, and polycystic-appearing ovaries on ultrasound.</p>
+        </div></section>
+
+        <section class="card"><div class="card-body">
+          <h3>Commonly Discussed Signs</h3>
+          <ul style="padding-left:1.2rem; color:var(--plum-muted);">
+            <li>Infrequent, irregular, or prolonged menstrual cycles</li>
+            <li>Persistent acne or excess facial/body hair (hirsutism)</li>
+            <li>Scalp hair thinning</li>
+            <li>Fatigue, blood sugar fluctuations, or difficulty managing weight</li>
+            <li>Fertility challenges due to irregular ovulation</li>
+          </ul>
+        </div></section>
+      </div>
+
+      <section class="card mb-4">
+        <div class="card-header"><h3>Frequently Asked Questions</h3></div>
+        <div class="card-body">
+          <div class="accordion-item open">
+            <button type="button" class="accordion-trigger"><span>Can lifestyle changes cure PCOS?</span><span>+</span></button>
+            <div class="accordion-content">
+              <p>No—PCOS is a chronic endocrine condition and lifestyle habits do not "cure" it. Balanced nutrition, regular movement, adequate sleep, and stress care are often recommended alongside medical care to support insulin sensitivity and wellbeing, while individualized medical treatments are guided by a doctor.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger"><span>Does everyone with PCOS look the same or have the same symptoms?</span><span>+</span></button>
+            <div class="accordion-content">
+              <p>No. PCOS presents differently across individuals, including people of all body sizes. Some notice irregular cycles primarily, while others experience skin, hair, or metabolic symptoms.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button type="button" class="accordion-trigger"><span>How can symptom journaling help?</span><span>+</span></button>
+            <div class="accordion-content">
+              <p>Bringing 3–6 months of cycle dates, cycle lengths, acne/fatigue notes, and family history gives your clinician concrete timeline data instead of relying on memory during a brief appointment.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid-2">
+        <section class="card"><div class="card-body">
+          <h3>Doctor Visit Preparation</h3>
+          <p class="text-muted">Use CycleCare's <a href="/report">Health Report</a> and <a href="/doctor-prep">Doctor Visit Prep</a> to summarize cycle lengths and recurring symptoms before your appointment.</p>
+        </div></section>
+        <section class="card"><div class="card-body">
+          <h3>Start a Symptom Journal</h3>
+          <p class="text-muted">Record cycle gaps, skin flare-ups, energy shifts, and personal questions in your <a href="/journal">Health Journal</a> or <a href="/symptoms">Symptom Tracker</a>.</p>
+        </div></section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => initAuthenticatedPage());
+  </script>
+</body>
+</html>

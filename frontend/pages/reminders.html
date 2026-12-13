@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reminders — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Gentle Prompts</span>
+          <h1>Reminders</h1>
+          <p>Set personal reminders for period logs, hydration, medication, appointments, and self-care.</p>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="card">
+          <div class="card-header"><h3>Create Reminder</h3></div>
+          <div class="card-body">
+            <div class="mb-3">
+              <div class="text-xs text-muted mb-1" style="font-weight:700;">QUICK TEMPLATES</div>
+              <div class="chip-group">
+                <button type="button" class="symptom-chip" onclick="applyTemplate('Period Starting Soon', 'period')">Period Starting</button>
+                <button type="button" class="symptom-chip" onclick="applyTemplate('Drink a Glass of Water', 'hydration')">Drink Water</button>
+                <button type="button" class="symptom-chip" onclick="applyTemplate('Take Daily Supplement / Medication', 'medication')">Medication</button>
+                <button type="button" class="symptom-chip" onclick="applyTemplate('Gynecology Checkup', 'appointment')">Appointment</button>
+              </div>
+            </div>
+
+            <form id="reminder-form">
+              <div class="form-group">
+                <label for="rem-title" class="form-label">Reminder Title *</label>
+                <input type="text" id="rem-title" class="form-input" placeholder="e.g. Pack emergency kit" required>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="rem-cat" class="form-label">Category</label>
+                  <select id="rem-cat" class="form-select">
+                    <option value="period">Period Tracking</option>
+                    <option value="hydration">Hydration</option>
+                    <option value="medication">Medication</option>
+                    <option value="appointment">Appointment</option>
+                    <option value="selfcare">Personal Care Routine</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="rem-date" class="form-label">Date *</label>
+                  <input type="date" id="rem-date" class="form-input" required>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="rem-time" class="form-label">Time <span class="text-xs text-muted">(Optional)</span></label>
+                  <input type="time" id="rem-time" class="form-input">
+                </div>
+                <div class="form-group">
+                  <label for="rem-recurring" class="form-label">Repeat</label>
+                  <select id="rem-recurring" class="form-select">
+                    <option value="">One-time</option>
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="rem-notes" class="form-label">Notes</label>
+                <textarea id="rem-notes" class="form-textarea" placeholder="Extra details..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-full">Add Reminder</button>
+            </form>
+          </div>
+        </section>
+
+        <div class="flex-col" style="gap:1.5rem;">
+          <section class="card">
+            <div class="card-header">
+              <h3>Upcoming Reminders</h3>
+              <select id="rem-filter" class="form-select" style="max-width:170px; padding:0.35rem 0.65rem;">
+                <option value="all">All Categories</option>
+                <option value="period">Period</option>
+                <option value="hydration">Hydration</option>
+                <option value="medication">Medication</option>
+                <option value="appointment">Appointment</option>
+                <option value="selfcare">Personal Care</option>
+              </select>
+            </div>
+            <div class="card-body" id="upcoming-reminders"><div class="spinner"></div></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h3>Completed</h3></div>
+            <div class="card-body" id="completed-reminders"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="edit-rem-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Reminder</h3>
+        <button type="button" class="modal-close" onclick="closeModal('edit-rem-modal')">&times;</button>
+      </div>
+      <form id="edit-rem-form">
+        <div class="modal-body">
+          <input type="hidden" id="edit-rem-id">
+          <div class="form-group">
+            <label for="edit-rem-title" class="form-label">Title</label>
+            <input type="text" id="edit-rem-title" class="form-input" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-rem-date" class="form-label">Date</label>
+              <input type="date" id="edit-rem-date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label for="edit-rem-time" class="form-label">Time</label>
+              <input type="time" id="edit-rem-time" class="form-input">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-rem-notes" class="form-label">Notes</label>
+            <textarea id="edit-rem-notes" class="form-textarea"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('edit-rem-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let allReminders = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+      document.getElementById('rem-date').value = toInputDate();
+
+      document.getElementById('rem-filter').addEventListener('change', renderReminders);
+
+      document.getElementById('reminder-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const interval = document.getElementById('rem-recurring').value;
+        try {
+          await apiRequest('/reminders', {
+            method: 'POST',
+            body: {
+              title: document.getElementById('rem-title').value.trim(),
+              category: document.getElementById('rem-cat').value,
+              date: document.getElementById('rem-date').value,
+              time: document.getElementById('rem-time').value,
+              recurring: Boolean(interval),
+              recurringInterval: interval,
+              notes: document.getElementById('rem-notes').value.trim()
+            }
+          });
+          showToast('Reminder created!', 'success');
+          document.getElementById('reminder-form').reset();
+          document.getElementById('rem-date').value = toInputDate();
+          loadReminders();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('edit-rem-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-rem-id').value;
+        try {
+          await apiRequest(`/reminders/${id}`, {
+            method: 'PUT',
+            body: {
+              title: document.getElementById('edit-rem-title').value.trim(),
+              date: document.getElementById('edit-rem-date').value,
+              time: document.getElementById('edit-rem-time').value,
+              notes: document.getElementById('edit-rem-notes').value.trim()
+            }
+          });
+          closeModal('edit-rem-modal');
+          showToast('Reminder updated.', 'success');
+          loadReminders();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      await loadReminders();
+    });
+
+    window.applyTemplate = (title, cat) => {
+      document.getElementById('rem-title').value = title;
+      document.getElementById('rem-cat').value = cat;
+    };
+
+    async function loadReminders() {
+      try {
+        const res = await apiRequest('/reminders');
+        allReminders = res.reminders || [];
+        renderReminders();
+      } catch (err) {
+        document.getElementById('upcoming-reminders').innerHTML = `<p class="text-muted text-sm">Could not load reminders.</p>`;
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderReminders() {
+      const filter = document.getElementById('rem-filter').value;
+      const filtered = filter === 'all' ? allReminders : allReminders.filter(r => r.category === filter);
+      const upcoming = filtered.filter(r => !r.completed);
+      const completed = filtered.filter(r => r.completed);
+
+      const upBox = document.getElementById('upcoming-reminders');
+      if (upcoming.length === 0) {
+        upBox.innerHTML = `<div class="empty-state" style="padding:1.5rem;"><p>No upcoming reminders in this view.</p></div>`;
+      } else {
+        upBox.innerHTML = upcoming.map(renderReminderRow).join('');
+      }
+
+      const compBox = document.getElementById('completed-reminders');
+      compBox.innerHTML = completed.length
+        ? completed.map(renderReminderRow).join('')
+        : `<p class="text-sm text-muted">Completed reminders appear here.</p>`;
+    }
+
+    function renderReminderRow(r) {
+      return `
+        <div class="checklist-item ${r.completed ? 'checked' : ''} mb-2">
+          <label class="checklist-checkbox">
+            <input type="checkbox" ${r.completed ? 'checked' : ''} onchange="toggleRem('${r._id}')">
+            <div>
+              <div class="checklist-label" style="font-weight:700;">${escapeHtml(r.title)}</div>
+              <div class="text-xs text-muted">
+                <span class="badge">${escapeHtml(r.category)}</span>
+                ${formatDate(r.date)} ${r.time ? `at ${escapeHtml(r.time)}` : ''}
+                ${r.recurringInterval ? ` &middot; Repeats ${escapeHtml(r.recurringInterval)}` : ''}
+              </div>
+              ${r.notes ? `<div class="text-xs text-muted mt-1">${escapeHtml(r.notes)}</div>` : ''}
+            </div>
+          </label>
+          <div class="flex-row">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="openEditRem('${r._id}')">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteRem('${r._id}')">&times;</button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.toggleRem = async (id) => {
+      try {
+        await apiRequest(`/reminders/${id}/toggle`, { method: 'PATCH' });
+        loadReminders();
+      } catch (err) { showToast(err.message, 'error'); }
+    };
+
+    window.openEditRem = (id) => {
+      const r = allReminders.find(x => x._id === id);
+      if (!r) return;
+      document.getElementById('edit-rem-id').value = r._id;
+      document.getElementById('edit-rem-title').value = r.title;
+      document.getElementById('edit-rem-date').value = formatDate(r.date, 'iso');
+      document.getElementById('edit-rem-time').value = r.time || '';
+      document.getElementById('edit-rem-notes').value = r.notes || '';
+      openModal('edit-rem-modal');
+    };
+
+    window.deleteRem = async (id) => {
+      try {
+        await apiRequest(`/reminders/${id}`, { method: 'DELETE' });
+        showToast('Reminder deleted.', 'success');
+        loadReminders();
+      } catch (err) { showToast(err.message, 'error'); }
+    };
+  </script>
+</body>
+</html>

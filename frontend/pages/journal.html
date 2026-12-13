@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Journal — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Personal Reflections</span>
+          <h1>Health Journal</h1>
+          <p>Write daily observations, symptom context, and gentle reflections.</p>
+        </div>
+        <span class="text-handwritten" id="journal-prompt">Prompt: “What did your body need most today?”</span>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="card">
+          <div class="card-header"><h3>New Journal Entry</h3></div>
+          <div class="card-body">
+            <form id="journal-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="j-date" class="form-label">Date</label>
+                  <input type="date" id="j-date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label for="j-mood" class="form-label">Mood</label>
+                  <select id="j-mood" class="form-select">
+                    <option value="">Optional</option>
+                    <option value="happy">Happy</option>
+                    <option value="calm">Calm</option>
+                    <option value="energetic">Energetic</option>
+                    <option value="tired">Tired</option>
+                    <option value="anxious">Anxious</option>
+                    <option value="sad">Sad</option>
+                    <option value="irritable">Irritable</option>
+                    <option value="neutral">Neutral</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="j-title" class="form-label">Title <span class="text-xs text-muted">(Optional)</span></label>
+                <input type="text" id="j-title" class="form-input" placeholder="e.g. Day 2 notes, Post-walk check-in">
+              </div>
+
+              <div class="form-group">
+                <label for="j-content" class="form-label">Entry *</label>
+                <textarea id="j-content" class="form-textarea" style="min-height:150px;" placeholder="Write freely about how you feel physically and emotionally..." required></textarea>
+              </div>
+
+              <div class="form-group">
+                <label for="j-tags" class="form-label">Tags <span class="text-xs text-muted">(comma-separated)</span></label>
+                <input type="text" id="j-tags" class="form-input" placeholder="e.g. cramps, rest, cycle-day-1">
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Save Entry</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h3>Past Entries</h3>
+            <input type="search" id="j-search" class="form-input" placeholder="Filter by keyword or tag..." style="max-width:220px; padding:0.4rem 0.75rem;">
+          </div>
+          <div class="card-body" id="journal-entries-list">
+            <div class="spinner"></div>
+          </div>
+          <div class="card-footer flex-between" id="journal-pagination" style="display:none;">
+            <button type="button" class="btn btn-soft btn-sm" id="j-prev-page">Previous</button>
+            <span class="text-sm text-muted" id="j-page-label">Page 1</span>
+            <button type="button" class="btn btn-soft btn-sm" id="j-next-page">Next</button>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Journal Modal -->
+  <div id="edit-journal-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Journal Entry</h3>
+        <button type="button" class="modal-close" onclick="closeModal('edit-journal-modal')">&times;</button>
+      </div>
+      <form id="edit-journal-form">
+        <div class="modal-body">
+          <input type="hidden" id="edit-j-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-j-date" class="form-label">Date</label>
+              <input type="date" id="edit-j-date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label for="edit-j-mood" class="form-label">Mood</label>
+              <select id="edit-j-mood" class="form-select">
+                <option value="">None</option>
+                <option value="happy">Happy</option><option value="calm">Calm</option>
+                <option value="energetic">Energetic</option><option value="tired">Tired</option>
+                <option value="anxious">Anxious</option><option value="sad">Sad</option>
+                <option value="irritable">Irritable</option><option value="neutral">Neutral</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-j-title" class="form-label">Title</label>
+            <input type="text" id="edit-j-title" class="form-input">
+          </div>
+          <div class="form-group">
+            <label for="edit-j-content" class="form-label">Entry</label>
+            <textarea id="edit-j-content" class="form-textarea" style="min-height:140px;" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="edit-j-tags" class="form-label">Tags</label>
+            <input type="text" id="edit-j-tags" class="form-input">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('edit-journal-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let allEntries = [];
+    let currentPage = 1;
+    let totalPages = 1;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+      document.getElementById('j-date').value = toInputDate();
+
+      const prompts = [
+        'Prompt: “How did your energy shift throughout today?”',
+        'Prompt: “What brought you comfort or relief today?”',
+        'Prompt: “Any physical signals worth remembering for next cycle?”',
+        'Prompt: “Name one kind thing you did for yourself today.”'
+      ];
+      document.getElementById('journal-prompt').textContent = prompts[new Date().getDate() % prompts.length];
+
+      document.getElementById('journal-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const content = document.getElementById('j-content').value.trim();
+        if (!content) { showToast('Please write something before saving.', 'error'); return; }
+        const tagsRaw = document.getElementById('j-tags').value;
+        const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+        try {
+          await apiRequest('/journals', {
+            method: 'POST',
+            body: {
+              date: document.getElementById('j-date').value,
+              title: document.getElementById('j-title').value.trim(),
+              content,
+              mood: document.getElementById('j-mood').value,
+              tags
+            }
+          });
+          showToast('Journal entry saved!', 'success');
+          document.getElementById('journal-form').reset();
+          document.getElementById('j-date').value = toInputDate();
+          currentPage = 1;
+          loadJournals();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('edit-journal-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-j-id').value;
+        const tagsRaw = document.getElementById('edit-j-tags').value;
+        const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+        try {
+          await apiRequest(`/journals/${id}`, {
+            method: 'PUT',
+            body: {
+              date: document.getElementById('edit-j-date').value,
+              title: document.getElementById('edit-j-title').value.trim(),
+              content: document.getElementById('edit-j-content').value.trim(),
+              mood: document.getElementById('edit-j-mood').value,
+              tags
+            }
+          });
+          closeModal('edit-journal-modal');
+          showToast('Entry updated.', 'success');
+          loadJournals();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('j-search').addEventListener('input', debounce(renderEntries, 150));
+      document.getElementById('j-prev-page').addEventListener('click', () => {
+        if (currentPage > 1) { currentPage--; loadJournals(); }
+      });
+      document.getElementById('j-next-page').addEventListener('click', () => {
+        if (currentPage < totalPages) { currentPage++; loadJournals(); }
+      });
+
+      await loadJournals();
+    });
+
+    async function loadJournals() {
+      try {
+        const res = await apiRequest(`/journals?page=${currentPage}&limit=10`);
+        allEntries = res.entries || [];
+        totalPages = res.pages || 1;
+
+        const pag = document.getElementById('journal-pagination');
+        if (totalPages > 1) {
+          pag.style.display = 'flex';
+          document.getElementById('j-page-label').textContent = `Page ${currentPage} of ${totalPages}`;
+          document.getElementById('j-prev-page').disabled = currentPage <= 1;
+          document.getElementById('j-next-page').disabled = currentPage >= totalPages;
+        } else {
+          pag.style.display = 'none';
+        }
+        renderEntries();
+      } catch (err) {
+        document.getElementById('journal-entries-list').innerHTML = `<p class="text-muted text-sm">Could not load journal entries.</p>`;
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderEntries() {
+      const box = document.getElementById('journal-entries-list');
+      const query = document.getElementById('j-search').value.trim().toLowerCase();
+      const filtered = query
+        ? allEntries.filter(e =>
+            (e.title || '').toLowerCase().includes(query) ||
+            (e.content || '').toLowerCase().includes(query) ||
+            (e.tags || []).some(t => t.toLowerCase().includes(query)))
+        : allEntries;
+
+      if (filtered.length === 0) {
+        box.innerHTML = `
+          <div class="empty-state">
+            <img src="/assets/illustrations/girl-empty.svg" alt="Empty journal">
+            <h4>${query ? 'No Matching Entries' : 'Your Journal Is Waiting'}</h4>
+            <p>${query ? 'Try a different keyword or clear the search filter.' : 'Write your first reflection on how your cycle or day feels.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = filtered.map(entry => {
+        const moodInfo = entry.mood && MOOD_MAP[entry.mood] ? `${MOOD_MAP[entry.mood].emoji} ${MOOD_MAP[entry.mood].label}` : '';
+        return `
+          <article class="card mb-2" style="box-shadow:none;">
+            <div class="card-body" style="padding:1.05rem 1.2rem;">
+              <div class="flex-between">
+                <strong>${escapeHtml(entry.title || 'Health Reflection')}</strong>
+                <span class="text-xs text-muted">${formatDate(entry.date)}</span>
+              </div>
+              ${moodInfo ? `<span class="badge mt-1">${escapeHtml(moodInfo)}</span>` : ''}
+              <p class="mt-2" style="white-space:pre-line;">${escapeHtml(entry.content)}</p>
+              ${entry.tags && entry.tags.length ? `<div class="chip-group mt-2">${entry.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+              <div class="flex-row mt-2">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="openEditJournal('${entry._id}')">Edit</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteJournal('${entry._id}')">Delete</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.openEditJournal = (id) => {
+      const entry = allEntries.find(e => e._id === id);
+      if (!entry) return;
+      document.getElementById('edit-j-id').value = entry._id;
+      document.getElementById('edit-j-date').value = formatDate(entry.date, 'iso');
+      document.getElementById('edit-j-title').value = entry.title || '';
+      document.getElementById('edit-j-content').value = entry.content || '';
+      document.getElementById('edit-j-mood').value = entry.mood || '';
+      document.getElementById('edit-j-tags').value = (entry.tags || []).join(', ');
+      openModal('edit-journal-modal');
+    };
+
+    window.deleteJournal = async (id) => {
+      if (!confirm('Delete this journal entry?')) return;
+      try {
+        await apiRequest(`/journals/${id}`, { method: 'DELETE' });
+        showToast('Journal entry deleted.', 'success');
+        loadJournals();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>

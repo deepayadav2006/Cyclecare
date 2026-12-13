@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Body Map — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Interactive Body Awareness</span>
+          <h1>My Body Map</h1>
+          <p>Select a body area to record localized discomfort, tension, or tenderness.</p>
+        </div>
+      </div>
+
+      <div class="body-map-layout">
+        <section class="body-map-svg-wrap">
+          <p class="text-sm text-muted mb-2">Tap an area on the map or choose from the buttons below:</p>
+          <svg viewBox="0 0 260 470" fill="none" style="max-width:250px; width:100%;" aria-label="Interactive body map">
+            <path d="M130 22C148 22 162 36 162 56C162 72 152 86 138 90V104C168 108 192 122 198 152L214 238C216 248 206 254 198 246L182 174L178 226C178 242 186 258 186 278C186 294 180 308 176 322L168 446C167 458 152 458 148 446L134 328H126L112 446C108 458 93 458 92 446L84 322C80 308 74 294 74 278C74 258 82 242 82 226L78 174L62 246C54 254 44 248 46 238L62 152C68 122 92 108 122 104V90C108 86 98 72 98 56C98 36 112 22 130 22Z" fill="#FFFFFF" stroke="#886779" stroke-width="1.8"/>
+            <ellipse class="body-zone" data-area="head" cx="130" cy="54" rx="28" ry="30"/>
+            <path class="body-zone" data-area="breasts" d="M88 144C88 130 172 130 172 144V176C172 188 148 190 130 184C112 190 88 188 88 176V144Z"/>
+            <rect class="body-zone" data-area="upper-abdomen" x="92" y="192" width="76" height="40" rx="14"/>
+            <path class="body-zone" data-area="lower-abdomen" d="M88 238H172L178 286C160 300 100 300 82 286L88 238Z"/>
+            <rect class="body-zone" data-area="lower-back" x="196" y="264" width="54" height="44" rx="12"/>
+            <path class="body-zone" data-area="legs" d="M86 322H124L112 442H94L86 322ZM136 322H174L166 442H148L136 322Z"/>
+            <text x="223" y="256" text-anchor="middle" font-size="10" fill="#886779" font-family="Nunito, sans-serif">Lower Back</text>
+          </svg>
+
+          <div class="chip-group mt-3" id="area-buttons">
+            <button type="button" class="symptom-chip" data-area="lower-abdomen">Lower Abdomen</button>
+            <button type="button" class="symptom-chip" data-area="upper-abdomen">Upper Abdomen</button>
+            <button type="button" class="symptom-chip" data-area="lower-back">Lower Back</button>
+            <button type="button" class="symptom-chip" data-area="head">Head</button>
+            <button type="button" class="symptom-chip" data-area="breasts">Breasts</button>
+            <button type="button" class="symptom-chip" data-area="legs">Legs</button>
+            <button type="button" class="symptom-chip" data-area="other">Other</button>
+          </div>
+        </section>
+
+        <div class="flex-col" style="gap:1.5rem;">
+          <section class="card">
+            <div class="card-header">
+              <h3 id="selected-area-heading">Record Area Discomfort</h3>
+            </div>
+            <div class="card-body">
+              <form id="bodymap-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="bm-area" class="form-label">Selected Area</label>
+                    <select id="bm-area" class="form-select" required>
+                      <option value="">Choose a body area...</option>
+                      <option value="lower-abdomen">Lower Abdomen</option>
+                      <option value="upper-abdomen">Upper Abdomen</option>
+                      <option value="lower-back">Lower Back</option>
+                      <option value="head">Head</option>
+                      <option value="breasts">Breasts</option>
+                      <option value="legs">Legs</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="bm-date" class="form-label">Date</label>
+                    <input type="date" id="bm-date" class="form-input" required>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Discomfort Severity (1 = Mild, 5 = Intense)</label>
+                  <div class="severity-pills" id="bm-severity-pills">
+                    <button type="button" class="severity-pill" data-val="1">1</button>
+                    <button type="button" class="severity-pill" data-val="2">2</button>
+                    <button type="button" class="severity-pill active" data-val="3">3</button>
+                    <button type="button" class="severity-pill" data-val="4">4</button>
+                    <button type="button" class="severity-pill" data-val="5">5</button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="bm-sensation" class="form-label">Sensation Type</label>
+                  <select id="bm-sensation" class="form-select">
+                    <option value="Cramping">Cramping</option>
+                    <option value="Aching">Aching</option>
+                    <option value="Tenderness">Tenderness</option>
+                    <option value="Throbbing">Throbbing</option>
+                    <option value="Sharp">Sharp</option>
+                    <option value="Tightness">Tightness</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="bm-notes" class="form-label">Notes</label>
+                  <textarea id="bm-notes" class="form-textarea" placeholder="Add context such as time of day or what eased discomfort..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Save Body Map Entry</button>
+              </form>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h3>Recent Body Map Entries</h3></div>
+            <div class="card-body" id="bodymap-history">
+              <div class="spinner"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const AREA_LABELS = {
+      'lower-abdomen': 'Lower Abdomen',
+      'upper-abdomen': 'Upper Abdomen',
+      'lower-back': 'Lower Back',
+      'head': 'Head',
+      'breasts': 'Breasts',
+      'legs': 'Legs',
+      'other': 'Other'
+    };
+    let selectedSeverity = 3;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+      document.getElementById('bm-date').value = toInputDate();
+
+      function setSelectedArea(area) {
+        document.getElementById('bm-area').value = area;
+        document.getElementById('selected-area-heading').textContent =
+          area ? `Area: ${AREA_LABELS[area] || area}` : 'Record Area Discomfort';
+        document.querySelectorAll('.body-zone').forEach(z => z.classList.toggle('active', z.getAttribute('data-area') === area));
+        document.querySelectorAll('#area-buttons .symptom-chip').forEach(b => b.classList.toggle('active', b.getAttribute('data-area') === area));
+      }
+
+      document.querySelectorAll('.body-zone, #area-buttons .symptom-chip').forEach(el => {
+        el.addEventListener('click', () => setSelectedArea(el.getAttribute('data-area')));
+      });
+      document.getElementById('bm-area').addEventListener('change', (e) => setSelectedArea(e.target.value));
+
+      document.querySelectorAll('#bm-severity-pills .severity-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          selectedSeverity = parseInt(pill.getAttribute('data-val'), 10);
+          document.querySelectorAll('#bm-severity-pills .severity-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+        });
+      });
+
+      document.getElementById('bodymap-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const area = document.getElementById('bm-area').value;
+        if (!area) { showToast('Please select a body area first.', 'error'); return; }
+        const sensation = document.getElementById('bm-sensation').value;
+        const label = `${AREA_LABELS[area] || area} (${sensation})`;
+        try {
+          await apiRequest('/symptoms', {
+            method: 'POST',
+            body: {
+              date: document.getElementById('bm-date').value,
+              bodyArea: area,
+              symptoms: [{ name: label, severity: selectedSeverity }],
+              notes: document.getElementById('bm-notes').value.trim()
+            }
+          });
+          showToast('Body map entry saved!', 'success');
+          document.getElementById('bm-notes').value = '';
+          loadBodyMapHistory();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      await loadBodyMapHistory();
+    });
+
+    async function loadBodyMapHistory() {
+      const box = document.getElementById('bodymap-history');
+      try {
+        const res = await apiRequest('/symptoms?limit=40');
+        const entries = (res.symptoms || []).filter(s => s.bodyArea);
+        if (entries.length === 0) {
+          box.innerHTML = `<p class="text-muted text-sm">No body map entries yet. Tap an area on the figure to log your first note.</p>`;
+          return;
+        }
+        box.innerHTML = entries.map(item => `
+          <div style="padding:0.8rem 0; border-bottom:1px solid var(--border-soft);">
+            <div class="flex-between">
+              <strong>${escapeHtml(AREA_LABELS[item.bodyArea] || item.bodyArea)}</strong>
+              <span class="text-xs text-muted">${formatDate(item.date)}</span>
+            </div>
+            <div class="chip-group mt-1">
+              ${item.symptoms.map(s => `<span class="tag">${escapeHtml(s.name)} — ${s.severity}/5</span>`).join('')}
+            </div>
+            ${item.notes ? `<p class="text-sm text-muted mt-1">${escapeHtml(item.notes)}</p>` : ''}
+            <button type="button" class="btn btn-danger btn-sm mt-2" onclick="deleteMapEntry('${item._id}')">Delete</button>
+          </div>
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-muted text-sm">Could not load body map entries.</p>`;
+      }
+    }
+
+    window.deleteMapEntry = async (id) => {
+      try {
+        await apiRequest(`/symptoms/${id}`, { method: 'DELETE' });
+        showToast('Entry deleted.', 'success');
+        loadBodyMapHistory();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>

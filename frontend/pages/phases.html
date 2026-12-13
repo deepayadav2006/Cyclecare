@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cycle Phase Guide — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Educational Guide</span>
+          <h1>Menstrual Cycle Phases</h1>
+          <p>Understand the four commonly described phases—without rigid assumptions about how every person feels.</p>
+        </div>
+        <div id="current-phase-pill"></div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-body editorial-split" style="gap:2rem;">
+          <div class="flex-center">
+            <svg viewBox="0 0 240 240" style="max-width:220px;" aria-label="Four cycle phases diagram">
+              <circle cx="120" cy="120" r="95" fill="none" stroke="#F0D9E3" stroke-width="22"/>
+              <path d="M120 25 A95 95 0 0 1 198 66" fill="none" stroke="#C2185B" stroke-width="22"/>
+              <path d="M198 66 A95 95 0 0 1 208 156" fill="none" stroke="#2E7D5B" stroke-width="22"/>
+              <path d="M208 156 A95 95 0 0 1 174 198" fill="none" stroke="#D97706" stroke-width="22"/>
+              <path d="M174 198 A95 95 0 1 1 120 25" fill="none" stroke="#6B5B95" stroke-width="22"/>
+              <text x="120" y="114" text-anchor="middle" font-family="DM Serif Display" font-size="18" fill="#4A2436">28-Day</text>
+              <text x="120" y="136" text-anchor="middle" font-family="Nunito" font-size="12" fill="#886779">Cycle Overview</text>
+            </svg>
+          </div>
+          <div>
+            <h3>Your Cycle Is Uniquely Yours</h3>
+            <p class="text-muted">While textbooks often illustrate a 28-day cycle, normal adult cycles commonly range between 21 and 35 days—and experiences vary widely from person to person and month to month.</p>
+            <div class="chip-group mt-2">
+              <span class="badge phase-badge-menstrual">Menstrual (~Days 1–5)</span>
+              <span class="badge phase-badge-follicular">Follicular (~Days 1–13)</span>
+              <span class="badge phase-badge-ovulation">Ovulation (~Days 14–16)</span>
+              <span class="badge phase-badge-luteal">Luteal (~Days 17–28)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-tab-group>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-tab="menstrual">1. Menstrual Phase</button>
+          <button type="button" class="tab-btn" data-tab="follicular">2. Follicular Phase</button>
+          <button type="button" class="tab-btn" data-tab="ovulation">3. Ovulation</button>
+          <button type="button" class="tab-btn" data-tab="luteal">4. Luteal Phase</button>
+        </div>
+
+        <div class="tab-panel active" data-panel="menstrual">
+          <div class="card"><div class="card-body">
+            <span class="badge phase-badge-menstrual mb-2">Typical Window: ~Days 1–5</span>
+            <h2>Menstrual Phase</h2>
+            <p class="text-muted">Day 1 marks the first day of menstrual bleeding, when the uterine lining sheds because pregnancy did not occur. Estrogen and progesterone levels start low.</p>
+            <div class="grid-2 mt-3">
+              <div>
+                <h4>What Some People Notice</h4>
+                <ul style="padding-left:1.2rem; color:var(--plum-muted);">
+                  <li>Uterine cramping or lower-back ache</li>
+                  <li>Lower physical energy or desire for quiet rest</li>
+                  <li>Gradual lightening of fatigue after days 2–3</li>
+                </ul>
+              </div>
+              <div>
+                <h4>Supportive Care Ideas</h4>
+                <ul style="padding-left:1.2rem; color:var(--plum-muted);">
+                  <li>Warm compress on the lower abdomen</li>
+                  <li>Iron-containing and hydrating foods</li>
+                  <li>Gentle stretching like Child's Pose if comfortable</li>
+                </ul>
+              </div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="tab-panel" data-panel="follicular">
+          <div class="card"><div class="card-body">
+            <span class="badge phase-badge-follicular mb-2">Typical Window: ~Days 1–13</span>
+            <h2>Follicular Phase</h2>
+            <p class="text-muted">Overlapping with menstruation at the start, the follicular phase continues until ovulation. Follicle-stimulating hormone (FSH) encourages ovarian follicles to mature while estrogen gradually rises.</p>
+            <div class="grid-2 mt-3">
+              <div>
+                <h4>What Some People Notice</h4>
+                <ul style="padding-left:1.2rem; color:var(--plum-muted);">
+                  <li>Rising energy or mental clarity as estrogen increases</li>
+                  <li>Clearer skin or steadier mood for some individuals</li>
+                  <li>Changing cervical mucus as ovulation approaches</li>
+                </ul>
+              </div>
+              <div>
+                <h4>Supportive Care Ideas</h4>
+                <ul style="padding-left:1.2rem; color:var(--plum-muted);">
+                  <li>Gradually resume moderate walks or movement you enjoy</li>
+                  <li>Balanced meals with fresh fruits, leafy greens, and protein</li>
+                  <li>Note energy shifts in your Health Journal</li>
+                </ul>
+              </div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="tab-panel" data-panel="ovulation">
+          <div class="card"><div class="card-body">
+            <span class="badge phase-badge-ovulation mb-2">Typical Window: ~Mid-Cycle (Days 13–16 in a 28-day cycle)</span>
+            <h2>Ovulation</h2>
+            <p class="text-muted">A surge in luteinizing hormone (LH) prompts an ovary to release an egg. Timing depends heavily on your individual cycle length and is not always Day 14.</p>
+            <div class="grid-2 mt-3">
+              <div>
+                <h4>What Some People Notice</h4>
+                <ul style="padding-left:1.2rem; color:var(--plum-muted);">
+                  <li>Mild one-sided pelvic twinge (mittelschmerz) in some people</li>
+                  <li>Clear, stretchy cervical mucus</li>
+                  <li>Slight rise in basal body temperature shortly afterward</li>
+                </ul>
+              </div>
+              <div>
+                <h4>Supportive Care Ideas</h4>
+                <ul style="padding-left:1.2rem; color:var(--plum-muted);">
+                  <li>Stay hydrated and keep regular sleep routines</li>
+                  <li>Log any mid-cycle sensations in Symptom Tracker</li>
+                  <li>Consult a clinician if mid-cycle pain is severe or persistent</li>
+                </ul>
+              </div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="tab-panel" data-panel="luteal">
+          <div class="card"><div class="card-body">
+            <span class="badge phase-badge-luteal mb-2">Typical Window: ~Last 12–14 Days Before Next Period</span>
+            <h2>Luteal Phase</h2>
+            <p class="text-muted">After ovulation, progesterone rises to prepare the uterine lining, then both progesterone and estrogen decline near the end of the phase if pregnancy does not occur.</p>
+            <div class="grid-2 mt-3">
+              <div>
+                <h4>What Some People Notice</h4>
+                <ul style="padding-left:1.2rem; color:var(--plum-muted);">
+                  <li>Bloating, breast tenderness, or mild fatigue</li>
+                  <li>Changes in appetite or sleep patterns</li>
+                  <li>Premenstrual mood sensitivity for some people</li>
+                </ul>
+              </div>
+              <div>
+                <h4>Supportive Care Ideas</h4>
+                <ul style="padding-left:1.2rem; color:var(--plum-muted);">
+                  <li>Prioritize consistent sleep and calming evening routines</li>
+                  <li>Focus on magnesium-rich foods and steady hydration</li>
+                  <li>Prepare your Period Emergency Kit ahead of your estimated window</li>
+                </ul>
+              </div>
+            </div>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="medical-disclaimer">
+        <strong>Educational Note:</strong> Every person's body is unique. These descriptions summarize common biological patterns and do not assume how you personally will feel—nor should they be used as contraception or fertility advice.
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+      try {
+        const res = await apiRequest('/cycles/prediction');
+        if (res.prediction) {
+          const ph = res.prediction.currentPhase;
+          document.getElementById('current-phase-pill').innerHTML =
+            `<span class="badge phase-badge-${escapeHtml(ph)}">Estimated Current: ${escapeHtml(PHASE_LABELS[ph] || ph)} (Day ${res.prediction.currentCycleDay})</span>`;
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

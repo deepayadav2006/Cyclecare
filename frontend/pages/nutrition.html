@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fruit &amp; Nutrition Guide — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Everyday Nourishment</span>
+          <h1>Fruit &amp; Nutrition Guide</h1>
+          <p>Practical, realistic nutritional context on everyday fruits to support energy and hydration.</p>
+        </div>
+      </div>
+
+      <div class="card mb-4">
+        <div class="card-body editorial-split" style="gap:2rem;">
+          <div>
+            <h3>Why Nutrition Matters Across Your Cycle</h3>
+            <p class="text-muted">Steady blood sugar, hydration, fiber, and micronutrients like vitamin C, potassium, magnesium, and iron-supporting pairings can help you feel more balanced through shifting cycle days.</p>
+          </div>
+          <img src="/assets/illustrations/fruits.svg" alt="Fruits botanical illustration" style="max-width:240px; margin:0 auto;">
+        </div>
+      </div>
+
+      <div class="tabs" id="fruit-tabs">
+        <button type="button" class="tab-btn active" data-tag="all">All Fruits</button>
+        <button type="button" class="tab-btn" data-tag="vitamin-c">Vitamin C</button>
+        <button type="button" class="tab-btn" data-tag="iron-support">Iron Support</button>
+        <button type="button" class="tab-btn" data-tag="hydrating">Hydrating</button>
+        <button type="button" class="tab-btn" data-tag="potassium">Potassium &amp; Minerals</button>
+      </div>
+
+      <div class="grid-3" id="fruits-grid"></div>
+
+      <div class="medical-disclaimer">
+        <strong>Nutritional Note:</strong> These explanations are general food education. Whole fruits support overall wellbeing, not guaranteed relief for medical symptoms. Individual allergies and dietary needs vary.
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const FRUITS = [
+      { name: 'Banana', tags: ['potassium'], color: '#FDE68A', nutrients: 'Potassium, Vitamin B6, Dietary Fiber', benefit: 'Supports steady energy and replenishes potassium, which assists normal muscle function.', enjoy: 'Slice onto warm oats, blend into smoothies, or pair with peanut butter.' },
+      { name: 'Oranges', tags: ['vitamin-c', 'hydrating'], color: '#FED7AA', nutrients: 'Vitamin C, Folate, Water', benefit: 'Vitamin C significantly improves non-heme iron absorption when eaten alongside plant-based iron foods like lentils or spinach.', enjoy: 'Eat fresh segments with lunch or squeeze over leafy salads.' },
+      { name: 'Blueberries & Strawberries', tags: ['vitamin-c'], color: '#FCE4EC', nutrients: 'Antioxidants (Anthocyanins), Vitamin C, Manganese', benefit: 'Provide polyphenols and gentle natural sweetness with fiber to avoid sharp sugar crashes.', enjoy: 'Top Greek yogurt, overnight oats, or snack on a fresh handful.' },
+      { name: 'Kiwi', tags: ['vitamin-c', 'potassium'], color: '#D1FAE5', nutrients: 'Vitamin C, Vitamin K, Fiber, Actinidin', benefit: 'Very high in vitamin C and soluble/insoluble fiber that supports comfortable digestion.', enjoy: 'Scoop fresh halves with breakfast or slice into fruit bowls.' },
+      { name: 'Watermelon', tags: ['hydrating'], color: '#FECDD3', nutrients: 'Over 90% Water, Lycopene, Potassium', benefit: 'Refreshing way to top up fluid intake on days when plain water feels hard to drink.', enjoy: 'Enjoy chilled cubes or pair with mint and lime.' },
+      { name: 'Pomegranate', tags: ['iron-support', 'vitamin-c'], color: '#FBCFE8', nutrients: 'Polyphenols, Vitamin C, Folate, Trace Iron', benefit: 'Rich in antioxidants and vitamin C that complement iron-rich meals during menstruation.', enjoy: 'Sprinkle arils onto grain bowls, yogurt, or salads.' },
+      { name: 'Avocado', tags: ['potassium'], color: '#DCFCE7', nutrients: 'Monounsaturated Fats, Magnesium, Potassium, Folate', benefit: 'Healthy fats support satiety and help your body absorb fat-soluble vitamins.', enjoy: 'Mash onto whole-grain toast with lemon and a pinch of salt.' },
+      { name: 'Papaya', tags: ['vitamin-c', 'hydrating'], color: '#FFEDD5', nutrients: 'Vitamin C, Vitamin A, Papain enzyme', benefit: 'Gentle on digestion and provides beta-carotene and fiber.', enjoy: 'Serve chilled with a squeeze of fresh lime juice.' }
+    ];
+
+    let fruitFilter = 'all';
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+      document.querySelectorAll('#fruit-tabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          fruitFilter = btn.getAttribute('data-tag');
+          document.querySelectorAll('#fruit-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderFruits();
+        });
+      });
+      renderFruits();
+    });
+
+    function renderFruits() {
+      const items = fruitFilter === 'all' ? FRUITS : FRUITS.filter(f => f.tags.includes(fruitFilter));
+      document.getElementById('fruits-grid').innerHTML = items.map(f => `
+        <article class="card">
+          <div class="card-body">
+            <div style="width:44px;height:44px;border-radius:12px;background:${f.color};display:flex;align-items:center;justify-content:center;margin-bottom:0.85rem;font-family:var(--font-serif);font-size:1.3rem;color:var(--plum);">
+              ${escapeHtml(f.name.charAt(0))}
+            </div>
+            <h3>${escapeHtml(f.name)}</h3>
+            <p class="text-xs text-accent mt-1" style="font-weight:700;">${escapeHtml(f.nutrients)}</p>
+            <p class="text-sm text-muted mt-2">${escapeHtml(f.benefit)}</p>
+            <p class="text-xs text-muted mt-2"><strong>How to enjoy:</strong> ${escapeHtml(f.enjoy)}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+  </script>
+</body>
+</html>

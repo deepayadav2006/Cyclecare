@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 280" fill="none">
+  <rect x="20" y="20" width="300" height="240" rx="28" fill="#FFF5F8" stroke="#F0D9E3" stroke-width="1.5"/>
+  <!-- Cushion -->
+  <ellipse cx="170" cy="228" rx="108" ry="18" fill="#FCE4EC"/>
+  <!-- Botanical leaf accent -->
+  <path d="M58 214C56 176 66 148 82 126" stroke="#C2185B" stroke-width="1.8" stroke-linecap="round"/>
+  <ellipse cx="62" cy="176" rx="11" ry="6" transform="rotate(-35 62 176)" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.4"/>
+  <ellipse cx="78" cy="154" rx="11" ry="6" transform="rotate(28 78 154)" fill="#FFFFFF" stroke="#C2185B" stroke-width="1.4"/>
+  <!-- Character meditating / breathing calmly -->
+  <path d="M138 78C128 102 130 140 138 158C156 166 184 166 202 158C210 140 212 102 202 78C190 58 150 58 138 78Z" fill="#4A2436"/>
+  <!-- Crossed legs -->
+  <path d="M110 216C110 198 140 190 170 194C200 190 230 198 230 216C230 226 200 228 170 226C140 228 110 226 110 216Z" fill="#4A2436"/>
+  <!-- Sweater -->
+  <path d="M136 196C138 158 150 136 170 136C190 136 202 158 204 196H136Z" fill="#E91E63"/>
+  <!-- Arms resting peacefully -->
+  <path d="M142 152C126 166 122 186 132 198" stroke="#E91E63" stroke-width="14" stroke-linecap="round"/>
+  <path d="M198 152C214 166 218 186 208 198" stroke="#E91E63" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="134" cy="200" r="7" fill="#F8DDD0"/>
+  <circle cx="206" cy="200" r="7" fill="#F8DDD0"/>
+  <!-- Head -->
+  <rect x="162" y="118" width="16" height="22" rx="8" fill="#F6D5C6"/>
+  <path d="M144 86C144 64 196 64 196 86V104C196 120 184 130 170 130C156 130 144 120 144 104V86Z" fill="#F8DDD0"/>
+  <path d="M154 96C157 93 162 93 165 96" stroke="#4A2436" stroke-width="2" stroke-linecap="round"/>
+  <path d="M175 96C178 93 183 93 186 96" stroke="#4A2436" stroke-width="2" stroke-linecap="round"/>
+  <path d="M164 112C168 116 172 116 176 112" stroke="#4A2436" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M144 88C146 64 164 58 176 60C190 62 198 74 197 90C190 78 180 74 168 76C156 78 149 82 144 88Z" fill="#4A2436"/>
+  <!-- Sparkles -->
+  <path d="M266 76L269 84L277 87L269 90L266 98L263 90L255 87L263 84Z" fill="#C2185B"/>
+  <circle cx="250" cy="112" r="4" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.2"/>
+</svg>

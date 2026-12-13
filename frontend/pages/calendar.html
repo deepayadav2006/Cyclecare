@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cycle Calendar — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Monthly View</span>
+          <h1>Cycle Calendar</h1>
+          <p>Browse period days, estimated windows, symptoms, and mood logs across months.</p>
+        </div>
+        <div class="flex-row">
+          <span class="badge" id="cal-cycle-day">Cycle Day: —</span>
+          <span class="badge badge-neutral" id="cal-next-period">Est. Next: —</span>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="calendar-container">
+          <div class="calendar-header">
+            <button type="button" class="btn btn-soft btn-sm" id="prev-month-btn">&larr; Prev</button>
+            <h3 id="calendar-month-label">Month Year</h3>
+            <button type="button" class="btn btn-soft btn-sm" id="next-month-btn">Next &rarr;</button>
+          </div>
+
+          <div class="calendar-weekdays">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+
+          <div class="flex-row mt-3" style="flex-wrap:wrap; font-size:0.82rem; color:var(--plum-muted);">
+            <span class="badge flow-badge-light">Logged Period</span>
+            <span class="badge" style="border-style:dashed;">Estimated Period</span>
+            <span class="flex-row" style="gap:4px;"><span class="calendar-dot"></span> Symptoms</span>
+            <span class="flex-row" style="gap:4px;"><span class="calendar-dot calendar-dot-mood"></span> Mood</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h3 id="selected-day-title">Select a Day</h3>
+          </div>
+          <div class="card-body" id="selected-day-details">
+            <p class="text-muted">Click any date on the calendar to inspect recorded period logs, symptoms, and moods for that day.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let currentYear = new Date().getFullYear();
+    let currentMonth = new Date().getMonth();
+    let selectedDateKey = toInputDate();
+    let calData = { cycles: [], symptoms: [], moods: [], prediction: null };
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      document.getElementById('prev-month-btn').addEventListener('click', () => {
+        currentMonth--;
+        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        renderCalendar();
+      });
+      document.getElementById('next-month-btn').addEventListener('click', () => {
+        currentMonth++;
+        if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+        renderCalendar();
+      });
+
+      const [cRes, sRes, mRes, pRes] = await Promise.allSettled([
+        apiRequest('/cycles'),
+        apiRequest('/symptoms?limit=200'),
+        apiRequest('/wellness/mood?limit=200'),
+        apiRequest('/cycles/prediction')
+      ]);
+
+      calData.cycles = cRes.status === 'fulfilled' ? (cRes.value.cycles || []) : [];
+      calData.symptoms = sRes.status === 'fulfilled' ? (sRes.value.symptoms || []) : [];
+      calData.moods = mRes.status === 'fulfilled' ? (mRes.value.moods || []) : [];
+      calData.prediction = pRes.status === 'fulfilled' ? pRes.value.prediction : null;
+
+      if (calData.prediction) {
+        document.getElementById('cal-cycle-day').textContent = `Cycle Day ${calData.prediction.currentCycleDay}`;
+        document.getElementById('cal-next-period').textContent = `Est. Next: ${formatDate(calData.prediction.nextPeriodDate, 'short')}`;
+      }
+
+      renderCalendar();
+      showDayDetails(selectedDateKey);
+    });
+
+    function dateKeyFromObj(d) {
+      if (typeof d === 'string' && /^\d{4}-\d{2}-\d{2}/.test(d)) {
+        return d.slice(0, 10);
+      }
+      const dt = new Date(d);
+      if (typeof d === 'string' || d instanceof Date) {
+        // Use UTC for midnight-UTC database timestamps, local for constructed local dates
+        if (typeof d === 'string') return dt.toISOString().slice(0, 10);
+      }
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function isDayInPeriod(d) {
+      const targetKey = dateKeyFromObj(d);
+      return calData.cycles.find(c => {
+        const startKey = dateKeyFromObj(c.startDate);
+        let endKey;
+        if (c.endDate) {
+          endKey = dateKeyFromObj(c.endDate);
+        } else {
+          const endDt = new Date(startKey + 'T00:00:00Z');
+          endDt.setUTCDate(endDt.getUTCDate() + 4);
+          endKey = endDt.toISOString().slice(0, 10);
+        }
+        return targetKey >= startKey && targetKey <= endKey;
+      });
+    }
+
+    function isDayPredicted(d) {
+      const p = calData.prediction;
+      if (!p || !p.nextPeriodDate) return false;
+      const targetKey = dateKeyFromObj(d);
+      const startKey = dateKeyFromObj(p.nextPeriodDate);
+      const endDt = new Date(startKey + 'T00:00:00Z');
+      endDt.setUTCDate(endDt.getUTCDate() + ((p.avgPeriodLength || 5) - 1));
+      const endKey = endDt.toISOString().slice(0, 10);
+      return targetKey >= startKey && targetKey <= endKey;
+    }
+
+    function renderCalendar() {
+      const labelDate = new Date(currentYear, currentMonth, 1);
+      document.getElementById('calendar-month-label').textContent =
+        labelDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+      const firstDay = labelDate.getDay();
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const todayKey = toInputDate();
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="calendar-day calendar-day--empty"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(currentYear, currentMonth, day);
+        const key = dateKeyFromObj(d);
+        const period = isDayInPeriod(d);
+        const predicted = !period && isDayPredicted(d);
+        const daySymptoms = calData.symptoms.filter(s => dateKeyFromObj(s.date) === key);
+        const dayMoods = calData.moods.filter(m => dateKeyFromObj(m.date) === key);
+        const moodEmoji = dayMoods.length && MOOD_MAP[dayMoods[0].mood] ? MOOD_MAP[dayMoods[0].mood].emoji : '';
+
+        const cls = [
+          'calendar-day',
+          key === todayKey ? 'calendar-day--today' : '',
+          period ? 'calendar-day--period' : '',
+          predicted ? 'calendar-day--predicted' : '',
+          key === selectedDateKey ? 'calendar-day--selected' : ''
+        ].filter(Boolean).join(' ');
+
+        html += `
+          <button type="button" class="${cls}" onclick="selectCalendarDay('${key}')">
+            <span>${day}</span>
+            <div class="calendar-dots">
+              ${daySymptoms.length ? '<span class="calendar-dot" title="Symptom logged"></span>' : ''}
+              ${dayMoods.length ? `<span title="Mood logged">${moodEmoji || '<span class="calendar-dot calendar-dot-mood"></span>'}</span>` : ''}
+            </div>
+          </button>
+        `;
+      }
+
+      document.getElementById('calendar-grid').innerHTML = html;
+    }
+
+    window.selectCalendarDay = (key) => {
+      selectedDateKey = key;
+      renderCalendar();
+      showDayDetails(key);
+    };
+
+    function showDayDetails(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      document.getElementById('selected-day-title').textContent = formatDate(dateObj);
+
+      const period = isDayInPeriod(dateObj);
+      const predicted = !period && isDayPredicted(dateObj);
+      const daySymptoms = calData.symptoms.filter(s => dateKeyFromObj(s.date) === key);
+      const dayMoods = calData.moods.filter(mo => dateKeyFromObj(mo.date) === key);
+
+      let html = '';
+      if (period) {
+        html += `<div class="alert alert-info"><strong>Period Logged:</strong> ${escapeHtml(period.flowLevel)} flow</div>`;
+      } else if (predicted) {
+        html += `<div class="alert alert-info"><strong>Estimated Period Window</strong> (based on your cycle average; may vary)</div>`;
+      }
+
+      if (daySymptoms.length) {
+        html += `<div class="mb-3"><strong>Symptoms Logged</strong>`;
+        daySymptoms.forEach(entry => {
+          html += `<div class="chip-group mt-1">${entry.symptoms.map(s => `<span class="tag">${escapeHtml(s.name)} (${s.severity}/5)</span>`).join('')}</div>`;
+          if (entry.notes) html += `<p class="text-sm text-muted mt-1">${escapeHtml(entry.notes)}</p>`;
+        });
+        html += `</div>`;
+      }
+
+      if (dayMoods.length) {
+        html += `<div class="mb-3"><strong>Moods</strong>`;
+        dayMoods.forEach(entry => {
+          const info = MOOD_MAP[entry.mood] || { emoji: '', label: entry.mood };
+          html += `<p class="text-sm mt-1">${info.emoji} <strong>${escapeHtml(info.label)}</strong>${entry.moodNotes ? ` — ${escapeHtml(entry.moodNotes)}` : ''}</p>`;
+        });
+        html += `</div>`;
+      }
+
+      if (!period && !predicted && !daySymptoms.length && !dayMoods.length) {
+        html += `<p class="text-muted">No entries recorded for this date yet.</p>`;
+      }
+
+      html += `
+        <div class="flex-row mt-3" style="flex-wrap:wrap;">
+          <a href="/tracker" class="btn btn-soft btn-sm">Log Period</a>
+          <a href="/symptoms" class="btn btn-soft btn-sm">Log Symptoms</a>
+          <a href="/mood" class="btn btn-soft btn-sm">Log Mood</a>
+        </div>
+      `;
+
+      document.getElementById('selected-day-details').innerHTML = html;
+    }
+  </script>
+</body>
+</html>

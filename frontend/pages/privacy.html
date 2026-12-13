@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy &amp; Data Information — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="nav-logo">
+        <span class="nav-logo-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </span>
+        <span>CycleCare</span>
+      </a>
+      <nav><ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/about">About</a></li>
+        <li><a href="/privacy" class="active">Privacy</a></li>
+      </ul></nav>
+      <div class="nav-auth">
+        <a href="/login" class="btn btn-ghost">Log In</a>
+        <a href="/register" class="btn btn-primary">Sign Up Free</a>
+      </div>
+      <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+  <div id="mobile-nav-drawer" class="mobile-nav-drawer">
+    <a href="/">Home</a><a href="/about">About</a><a href="/privacy">Privacy</a>
+    <div class="mobile-nav-actions"><a href="/login" class="btn btn-secondary btn-full">Log In</a><a href="/register" class="btn btn-primary btn-full">Sign Up</a></div>
+  </div>
+
+  <main class="section">
+    <div class="container" style="max-width:860px;">
+      <span class="eyebrow">Privacy &amp; Security</span>
+      <h1>How CycleCare Protects Your Personal Health Information</h1>
+      <p class="section-subtitle mb-4">Menstrual and health records are deeply personal. Here is a clear summary of what we collect, how it is protected, and how you stay in control.</p>
+
+      <div class="flex-col" style="gap:1.25rem;">
+        <div class="card"><div class="card-body">
+          <h3>1. Information You Choose to Share</h3>
+          <p class="text-muted">We collect only the account details needed to run your personal space (name, email, hashed password, and optional cycle preferences) along with the period dates, symptoms, mood, sleep, hydration, reminders, and journal notes you explicitly log.</p>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h3>2. Password &amp; Session Security</h3>
+          <p class="text-muted">Passwords are never stored in plain text—every password is salted and hashed with <strong>bcrypt</strong> before saving. Authentication sessions use signed JSON Web Tokens stored in <strong>HTTP-only cookies</strong> so browser scripts cannot read your token from localStorage.</p>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h3>3. Strict User Isolation</h3>
+          <p class="text-muted">Every database query for cycles, symptoms, journals, wellness logs, and reminders is scoped strictly to your authenticated user ID on the server. Other users can never read or modify your private health records.</p>
+        </div></div>
+
+        <div class="card"><div class="card-body">
+          <h3>4. Your Control Over Your Records</h3>
+          <p class="text-muted">You can edit or delete your logged cycles, symptoms, sleep entries, mood records, reminders, and journal entries at any time, and print or export your Health Report directly for your own records or medical appointments.</p>
+        </div></div>
+      </div>
+
+      <div class="medical-disclaimer mt-4">
+        <strong>Transparency Note:</strong> CycleCare implements security best practices for a personal wellness web application, and is not certified as a HIPAA-covered clinical entity. When deploying to production, always run over HTTPS with <code>NODE_ENV=production</code> and strong environment secrets.
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-bottom">
+      <span>&copy; 2026 CycleCare.</span>
+      <div class="flex-row">
+        <a href="/">Home</a>
+        <a href="/about">About</a>
+        <a href="/login">Log In</a>
+      </div>
+    </div>
+  </footer>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cycle Insights — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Your Recorded Patterns</span>
+          <h1>Cycle Insights</h1>
+          <p>Charts and comparisons calculated directly from your logged cycles, symptoms, and moods.</p>
+        </div>
+      </div>
+
+      <div id="insights-highlights" class="alert alert-info mb-4">Analyzing your recorded data...</div>
+
+      <div class="grid-2 mb-4">
+        <section class="card">
+          <div class="card-header"><h3>Cycle Length Trend (Days)</h3></div>
+          <div class="card-body"><div class="chart-container"><canvas id="cycleTrendChart"></canvas></div></div>
+        </section>
+        <section class="card">
+          <div class="card-header"><h3>Flow Distribution</h3></div>
+          <div class="card-body"><div class="chart-container"><canvas id="flowChart"></canvas></div></div>
+        </section>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <section class="card">
+          <div class="card-header"><h3>Symptom Frequency</h3></div>
+          <div class="card-body"><div class="chart-container"><canvas id="symFreqChart"></canvas></div></div>
+        </section>
+        <section class="card">
+          <div class="card-header"><h3>Mood Patterns</h3></div>
+          <div class="card-body"><div class="chart-container"><canvas id="moodPatternChart"></canvas></div></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-header"><h3>Last 6 Cycles Comparison</h3></div>
+        <div class="card-body table-responsive" id="cycle-comparison-table"></div>
+      </section>
+
+      <div class="medical-disclaimer">
+        <strong>Note:</strong> These insights reflect only the entries you have recorded and do not constitute clinical diagnosis.
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      const [cRes, sRes, mRes] = await Promise.allSettled([
+        apiRequest('/cycles'),
+        apiRequest('/symptoms/stats'),
+        apiRequest('/wellness/mood?limit=60')
+      ]);
+
+      const cycles = cRes.status === 'fulfilled' ? (cRes.value.cycles || []) : [];
+      const symCounts = sRes.status === 'fulfilled' ? (sRes.value.symptomCounts || {}) : {};
+      const moods = mRes.status === 'fulfilled' ? (mRes.value.moods || []) : [];
+
+      if (cRes.status === 'rejected' && sRes.status === 'rejected' && mRes.status === 'rejected') {
+        document.getElementById('insights-highlights').textContent = 'Unable to load cycle insights right now. Please refresh.';
+        return;
+      }
+
+      const validLengths = cycles.filter(c => c.cycleLength).map(c => c.cycleLength);
+      const avgLen = validLengths.length ? Math.round(validLengths.reduce((a, b) => a + b, 0) / validLengths.length) : null;
+      const topSym = Object.entries(symCounts).sort((a, b) => b[1] - a[1])[0];
+
+      const highlightBox = document.getElementById('insights-highlights');
+      if (cycles.length === 0 && !topSym && moods.length === 0) {
+        highlightBox.innerHTML = 'No cycle or symptom data recorded yet. Log periods, symptoms, and moods to unlock personalized charts.';
+      } else {
+        const parts = [];
+        if (avgLen) parts.push(`Average recorded cycle length: <strong>${avgLen} days</strong>`);
+        if (topSym) parts.push(`Most logged symptom: <strong>${escapeHtml(topSym[0])}</strong> (${topSym[1]}x)`);
+        parts.push(`Total logged periods: <strong>${cycles.length}</strong>`);
+        highlightBox.innerHTML = parts.join(' &middot; ');
+      }
+
+      if (typeof Chart !== 'undefined') {
+        // Cycle trend line chart
+        const orderedCycles = [...cycles].reverse();
+        new Chart(document.getElementById('cycleTrendChart').getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: orderedCycles.map(c => formatDate(c.startDate, 'short')),
+            datasets: [{
+              label: 'Cycle Length (days)',
+              data: orderedCycles.map(c => c.cycleLength || null),
+              borderColor: '#C2185B',
+              backgroundColor: 'rgba(194,24,91,0.12)',
+              fill: true,
+              tension: 0.3,
+              spanGaps: true
+            }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Flow pie
+        const flowMap = {};
+        cycles.forEach(c => { flowMap[c.flowLevel] = (flowMap[c.flowLevel] || 0) + 1; });
+        new Chart(document.getElementById('flowChart').getContext('2d'), {
+          type: 'pie',
+          data: {
+            labels: Object.keys(flowMap),
+            datasets: [{ data: Object.values(flowMap), backgroundColor: ['#FCE4EC', '#F48FB1', '#E91E63', '#880E4F'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Symptom bar
+        const symArr = Object.entries(symCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        new Chart(document.getElementById('symFreqChart').getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: symArr.map(s => s[0]),
+            datasets: [{ label: 'Count', data: symArr.map(s => s[1]), backgroundColor: '#E91E63', borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // Mood chart
+        const mCounts = {};
+        moods.forEach(m => { mCounts[m.mood] = (mCounts[m.mood] || 0) + 1; });
+        new Chart(document.getElementById('moodPatternChart').getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(mCounts).map(k => MOOD_MAP[k]?.label || k),
+            datasets: [{ data: Object.values(mCounts), backgroundColor: ['#C2185B', '#E91E63', '#F48FB1', '#4A2436', '#886779', '#F06292'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      // Comparison table
+      const tbl = document.getElementById('cycle-comparison-table');
+      if (cycles.length === 0) {
+        tbl.innerHTML = `<p class="text-muted text-sm">Log at least one period in the <a href="/tracker">Period Tracker</a> to compare cycles.</p>`;
+      } else {
+        tbl.innerHTML = `
+          <table class="table">
+            <thead><tr><th>Start Date</th><th>Period Duration</th><th>Cycle Length</th><th>Flow</th></tr></thead>
+            <tbody>
+              ${cycles.slice(0, 6).map(c => `
+                <tr>
+                  <td>${formatDate(c.startDate)}</td>
+                  <td>${c.periodLength ? `${c.periodLength} days` : '—'}</td>
+                  <td>${c.cycleLength ? `${c.cycleLength} days` : '—'}</td>
+                  <td><span class="badge flow-badge-${escapeHtml(c.flowLevel)}">${escapeHtml(c.flowLevel)}</span></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

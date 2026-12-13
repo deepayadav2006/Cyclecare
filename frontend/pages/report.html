@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Health Report — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Appointment Summary</span>
+          <h1>Health Report</h1>
+          <p id="report-meta">Generated from your personal CycleCare records.</p>
+        </div>
+        <div class="flex-row no-print">
+          <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+          <a href="/doctor-prep" class="btn btn-secondary">Doctor Visit Prep</a>
+        </div>
+      </div>
+
+      <div class="grid-4 mb-4">
+        <div class="stat-card">
+          <span class="stat-label">Logged Cycles</span>
+          <div class="stat-value" id="rep-cycles">0</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Average Cycle Length</span>
+          <div class="stat-value" id="rep-avg-cycle">—</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Symptom Entries</span>
+          <div class="stat-value" id="rep-symptoms">0</div>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Average Sleep</span>
+          <div class="stat-value" id="rep-sleep">—</div>
+        </div>
+      </div>
+
+      <div class="grid-2 mb-4">
+        <section class="card">
+          <div class="card-header"><h3>Symptom Frequency</h3></div>
+          <div class="card-body"><div class="chart-container"><canvas id="repSymptomChart"></canvas></div></div>
+        </section>
+        <section class="card">
+          <div class="card-header"><h3>Mood Distribution</h3></div>
+          <div class="card-body"><div class="chart-container"><canvas id="repMoodChart"></canvas></div></div>
+        </section>
+      </div>
+
+      <section class="card mb-4">
+        <div class="card-header"><h3>Recorded Period History</h3></div>
+        <div class="card-body table-responsive" id="rep-cycles-table">
+          <div class="spinner"></div>
+        </div>
+      </section>
+
+      <section class="card mb-4">
+        <div class="card-header"><h3>Recent Personal Notes &amp; Journal Highlights</h3></div>
+        <div class="card-body" id="rep-journals-list">
+          <div class="spinner"></div>
+        </div>
+      </section>
+
+      <div class="medical-disclaimer">
+        <strong>Medical Disclaimer:</strong> This report summarizes user-recorded wellness data for personal tracking and appointment discussions. It does not constitute a medical evaluation or clinical diagnosis.
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      let r;
+      try {
+        const res = await apiRequest('/wellness/report');
+        r = res.report;
+      } catch (err) {
+        document.getElementById('rep-cycles-table').innerHTML = `<p class="text-muted text-sm">Could not load health report: ${escapeHtml(err.message)}</p>`;
+        document.getElementById('rep-journals-list').innerHTML = '';
+        showToast(err.message, 'error');
+        return;
+      }
+
+      document.getElementById('report-meta').textContent =
+        `Prepared for ${user.name} · Generated ${formatDate(r.generatedAt)}`;
+      document.getElementById('rep-cycles').textContent = (r.cycles || []).length;
+      document.getElementById('rep-avg-cycle').textContent = r.avgCycleLength ? `${r.avgCycleLength} days` : '—';
+      document.getElementById('rep-symptoms').textContent = (r.symptoms || []).length;
+
+      if (r.sleepData && r.sleepData.length) {
+        const avgS = (r.sleepData.reduce((a, b) => a + (b.sleepHours || 0), 0) / r.sleepData.length).toFixed(1);
+        document.getElementById('rep-sleep').textContent = `${avgS} hrs`;
+      }
+
+      // Cycles table
+      const tableBox = document.getElementById('rep-cycles-table');
+      if (!r.cycles || r.cycles.length === 0) {
+        tableBox.innerHTML = `<p class="text-muted text-sm">No period cycles recorded yet.</p>`;
+      } else {
+        tableBox.innerHTML = `
+          <table class="table">
+            <thead><tr><th>Start Date</th><th>End Date</th><th>Duration</th><th>Cycle Length</th><th>Flow</th><th>Notes</th></tr></thead>
+            <tbody>
+              ${r.cycles.map(c => `
+                <tr>
+                  <td>${formatDate(c.startDate)}</td>
+                  <td>${c.endDate ? formatDate(c.endDate) : '—'}</td>
+                  <td>${c.periodLength ? `${c.periodLength} days` : '—'}</td>
+                  <td>${c.cycleLength ? `${c.cycleLength} days` : '—'}</td>
+                  <td><span class="badge flow-badge-${escapeHtml(c.flowLevel)}">${escapeHtml(c.flowLevel)}</span></td>
+                  <td>${escapeHtml(c.notes || '—')}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      // Journals
+      const jBox = document.getElementById('rep-journals-list');
+      if (!r.journals || r.journals.length === 0) {
+        jBox.innerHTML = `<p class="text-muted text-sm">No journal entries recorded yet.</p>`;
+      } else {
+        jBox.innerHTML = r.journals.slice(0, 8).map(j => `
+          <div style="padding:0.65rem 0; border-bottom:1px solid var(--border-soft);">
+            <strong>${formatDate(j.date)}</strong> — ${escapeHtml(j.title || 'Note')}
+            <p class="text-sm text-muted mt-1">${escapeHtml(j.content)}</p>
+          </div>
+        `).join('');
+      }
+
+      // Charts
+      if (typeof Chart !== 'undefined') {
+        const symEntries = Object.entries(r.symptomFrequency || {}).sort((a, b) => b[1] - a[1]).slice(0, 8);
+        if (symEntries.length) {
+          new Chart(document.getElementById('repSymptomChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: symEntries.map(x => x[0]),
+              datasets: [{ label: 'Occurrences', data: symEntries.map(x => x[1]), backgroundColor: '#C2185B', borderRadius: 6 }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+          });
+        }
+
+        const moodEntries = Object.entries(r.moodFrequency || {});
+        if (moodEntries.length) {
+          new Chart(document.getElementById('repMoodChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+              labels: moodEntries.map(x => MOOD_MAP[x[0]]?.label || x[0]),
+              datasets: [{
+                data: moodEntries.map(x => x[1]),
+                backgroundColor: ['#C2185B', '#E91E63', '#F48FB1', '#4A2436', '#886779', '#F06292']
+              }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+          });
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise Library — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Gentle Movement</span>
+          <h1>Exercise &amp; Stretching Library</h1>
+          <p>Low-impact poses, gentle walks, and breathing routines with step-by-step safety guidance.</p>
+        </div>
+      </div>
+
+      <div class="tabs" id="exercise-tabs">
+        <button type="button" class="tab-btn active" data-cat="all">All</button>
+        <button type="button" class="tab-btn" data-cat="yoga">Gentle Yoga</button>
+        <button type="button" class="tab-btn" data-cat="stretching">Stretching</button>
+        <button type="button" class="tab-btn" data-cat="cardio">Walking</button>
+        <button type="button" class="tab-btn" data-cat="relaxation">Breathing</button>
+      </div>
+
+      <div class="grid-3 mb-5" id="exercises-grid"></div>
+
+      <section class="card">
+        <div class="card-header"><h3>Completed Activity Log</h3></div>
+        <div class="card-body" id="completed-exercises-list">
+          <div class="spinner"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const EXERCISES = [
+      {
+        name: "Child's Pose",
+        category: 'yoga',
+        duration: 2,
+        difficulty: 'Beginner',
+        img: '/assets/illustrations/exercise-yoga.svg',
+        steps: 'Kneel with big toes touching and knees wide. Sit hips toward heels and fold torso forward, resting forehead on a mat or pillow.',
+        safety: 'Place a folded blanket under knees or chest if tight; stop if you feel knee discomfort.'
+      },
+      {
+        name: 'Butterfly Stretch',
+        category: 'stretching',
+        duration: 2,
+        difficulty: 'Beginner',
+        img: '/assets/illustrations/exercise-stretch.svg',
+        steps: 'Sit tall, bring the soles of your feet together, and let knees fall gently outward. Hold ankles and breathe softly.',
+        safety: 'Support outer thighs with pillows if hips feel stiff; avoid forcing knees downward.'
+      },
+      {
+        name: 'Cat-Cow Flow',
+        category: 'yoga',
+        duration: 3,
+        difficulty: 'Beginner',
+        img: '/assets/illustrations/exercise-yoga.svg',
+        steps: 'Start on hands and knees. Inhale to gently drop the belly and lift your gaze; exhale to round your spine and tuck your chin.',
+        safety: 'Move slowly with your breath and pad wrists or knees if needed.'
+      },
+      {
+        name: 'Gentle Walking',
+        category: 'cardio',
+        duration: 20,
+        difficulty: 'Beginner',
+        img: '/assets/illustrations/girl-wellness.svg',
+        steps: 'Take a relaxed-pace stroll outdoors or indoors, keeping shoulders loose and arms swinging naturally.',
+        safety: 'Skip or shorten if feeling dizzy, overly fatigued, or experiencing heavy discomfort.'
+      },
+      {
+        name: 'Reclined Spinal Twist',
+        category: 'yoga',
+        duration: 3,
+        difficulty: 'Beginner',
+        img: '/assets/illustrations/exercise-stretch.svg',
+        steps: 'Lie on your back, draw knees in, and gently lower them to one side while keeping both shoulders relaxed against the floor.',
+        safety: 'Keep twists gentle and avoid straining the lower back.'
+      },
+      {
+        name: 'Gentle Yoga Flow',
+        category: 'yoga',
+        duration: 10,
+        difficulty: 'Beginner',
+        img: '/assets/illustrations/exercise-yoga.svg',
+        steps: 'Link gentle Seated Side Bends, Cat-Cow, Low Lunge with knee support, and Child’s Pose at an unhurried breathing pace.',
+        safety: 'Skip deep twists or inversions if uncomfortable; keep movements smooth.'
+      },
+      {
+        name: '4-6 Calming Breath',
+        category: 'relaxation',
+        duration: 5,
+        difficulty: 'Beginner',
+        img: '/assets/illustrations/girl-wellness.svg',
+        steps: 'Sit or lie comfortably with one hand on your belly. Inhale for 4 counts, exhale smoothly for 6 counts for 5 minutes.',
+        safety: 'Breathe naturally without holding breath to discomfort.'
+      }
+    ];
+
+    let activeCategory = 'all';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      document.querySelectorAll('#exercise-tabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-cat');
+          document.querySelectorAll('#exercise-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderExercises();
+        });
+      });
+
+      renderExercises();
+      loadCompletedExercises();
+    });
+
+    function renderExercises() {
+      const grid = document.getElementById('exercises-grid');
+      const items = activeCategory === 'all' ? EXERCISES : EXERCISES.filter(e => e.category === activeCategory);
+      grid.innerHTML = items.map((ex) => {
+        const globalIdx = EXERCISES.indexOf(ex);
+        return `
+        <article class="card">
+          <div class="card-body">
+            <img src="${ex.img}" alt="${escapeHtml(ex.name)}" style="border-radius:10px; margin-bottom:0.9rem; height:150px; width:100%; object-fit:contain; background:var(--blush);">
+            <div class="flex-between mb-1">
+              <span class="badge">${escapeHtml(ex.category)}</span>
+              <span class="text-xs text-muted">${ex.duration} min &middot; ${escapeHtml(ex.difficulty)}</span>
+            </div>
+            <h3>${escapeHtml(ex.name)}</h3>
+            <p class="text-sm text-muted mt-1">${escapeHtml(ex.steps)}</p>
+            <p class="text-xs text-muted mt-2"><strong>Safety:</strong> ${escapeHtml(ex.safety)}</p>
+            <button type="button" class="btn btn-primary btn-sm btn-full mt-3" onclick="markExerciseDone(${globalIdx})">Mark as Completed</button>
+          </div>
+        </article>
+      `;
+      }).join('');
+    }
+
+    window.markExerciseDone = async (idx) => {
+      const ex = EXERCISES[idx];
+      if (!ex) return;
+      try {
+        await apiRequest('/wellness/exercise', {
+          method: 'POST',
+          body: { exerciseName: ex.name, exerciseDuration: ex.duration }
+        });
+        showToast(`Logged "${ex.name}" (${ex.duration} min)!`, 'success');
+        loadCompletedExercises();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    async function loadCompletedExercises() {
+      const box = document.getElementById('completed-exercises-list');
+      try {
+        const res = await apiRequest('/wellness/exercise?limit=20');
+        const list = res.exercises || [];
+        if (list.length === 0) {
+          box.innerHTML = `<p class="text-sm text-muted">No completed sessions logged yet. Tap "Mark as Completed" on any stretch or routine above.</p>`;
+          return;
+        }
+        box.innerHTML = list.map(item => `
+          <div class="flex-between" style="padding:0.7rem 0; border-bottom:1px solid var(--border-soft);">
+            <div>
+              <strong>${escapeHtml(item.exerciseName)}</strong>
+              <span class="badge" style="margin-left:0.5rem;">${item.exerciseDuration || 0} min</span>
+            </div>
+            <span class="text-xs text-muted">${formatDate(item.date)}</span>
+          </div>
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-sm text-muted">Unable to load activity log.</p>`;
+      }
+    }
+  </script>
+</body>
+</html>

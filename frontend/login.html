@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-form-side">
+      <div class="mb-4">
+        <a href="/" class="nav-logo mb-3">
+          <span class="nav-logo-mark">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </span>
+          <span>CycleCare</span>
+        </a>
+        <h1>Welcome Back</h1>
+        <p class="text-muted">Sign in to view your cycle overview, symptom logs, and personal wellness journal.</p>
+      </div>
+
+      <div id="auth-success" class="alert alert-success hidden" role="status"></div>
+      <div id="auth-error" class="alert alert-error hidden" role="alert"></div>
+
+      <form id="login-form" novalidate>
+        <div class="form-group">
+          <label for="email" class="form-label">Email Address</label>
+          <input type="email" id="email" name="email" class="form-input" placeholder="you@example.com" required autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">Password</label>
+          <div class="password-wrapper">
+            <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="password-toggle" data-target="password" aria-label="Show password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex-between mb-3">
+          <label class="form-checkbox">
+            <input type="checkbox" id="rememberMe" checked>
+            <span>Keep me signed in (7 days)</span>
+          </label>
+          <a href="/privacy" class="text-sm">Privacy info</a>
+        </div>
+
+        <button type="submit" id="login-submit" class="btn btn-primary btn-full btn-lg">Sign In</button>
+      </form>
+
+      <p class="text-center text-sm text-muted mt-4">
+        New to CycleCare? <a href="/register" style="font-weight:700;">Create a free account</a>
+      </p>
+      <p class="text-center text-sm mt-2">
+        <a href="/" class="text-muted">&larr; Return to homepage</a>
+      </p>
+    </div>
+
+    <aside class="auth-art-side">
+      <img src="/assets/illustrations/girl-login.svg" alt="Illustrated woman with her CycleCare calendar">
+      <h3>Your Health Space, Private by Design</h3>
+      <p class="text-muted" style="max-width:340px;">
+        Protected by hashed passwords and secure HTTP-only session cookies—never stored in browser localStorage.
+      </p>
+    </aside>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/auth.js"></script>
+</body>
+</html>

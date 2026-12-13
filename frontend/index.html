@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CycleCare — Women's Period &amp; Wellness Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- 1 & 2 & 3 & 4. Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="nav-logo">
+        <span class="nav-logo-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </span>
+        <span>CycleCare</span>
+      </a>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav-links">
+          <li><a href="/" class="active">Home</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="/about">About</a></li>
+          <li><a href="/privacy">Privacy</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-auth">
+        <a href="/login" class="btn btn-ghost">Log In</a>
+        <a href="/register" class="btn btn-primary">Sign Up Free</a>
+      </div>
+
+      <button type="button" id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Toggle menu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="mobile-nav-drawer" class="mobile-nav-drawer">
+    <a href="/">Home</a>
+    <a href="#features">Features</a>
+    <a href="/about">About CycleCare</a>
+    <a href="/privacy">Privacy &amp; Data</a>
+    <div class="mobile-nav-actions">
+      <a href="/login" class="btn btn-secondary btn-full">Log In</a>
+      <a href="/register" class="btn btn-primary btn-full">Sign Up</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- 5. Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Personal Menstrual Health &amp; Wellness</span>
+          <h1 class="hero-title">Understand Your Cycle, Care for Your Whole Self</h1>
+          <p class="hero-subtitle">
+            CycleCare brings together period tracking, symptom and body-map logging, gentle movement, nourishing meals, and private health journaling in one calm, respectful space.
+          </p>
+          <div class="hero-cta">
+            <a href="/register" class="btn btn-primary btn-lg">Start Tracking Free</a>
+            <a href="/about" class="btn btn-secondary btn-lg">Explore CycleCare</a>
+          </div>
+          <p class="hero-note">
+            <span class="text-handwritten">Gentle, private, and built around real everyday rhythms.</span>
+          </p>
+        </div>
+        <div class="hero-illustration">
+          <img src="/assets/illustrations/girl-hero.svg" alt="Illustrated woman relaxing with tea and her CycleCare journal">
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Short Overview of CycleCare -->
+    <section class="section">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="eyebrow">Thoughtful Design</span>
+          <h2>One Calm Place for Your Monthly Rhythm</h2>
+          <p class="section-subtitle">
+            Instead of overwhelming charts or rigid assumptions, CycleCare adapts to your entries—helping you spot patterns and prepare for medical appointments with clarity.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <h3>Track Without Pressure</h3>
+            <p class="text-muted">Record period dates, flow, symptoms, sleep, hydration, and mood in seconds—only what feels relevant to you.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <h3>Notice Your Patterns</h3>
+            <p class="text-muted">View your cycle calendar, body map, and personal timeline to understand how energy and comfort shift across the month.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <h3>Support Everyday Care</h3>
+            <p class="text-muted">Access gentle stretches, nourishing food guides, pain comfort steps, and exportable doctor-visit summaries whenever you need them.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Selected Feature Sections -->
+    <section id="features" class="section section-blush">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Core Capabilities</span>
+          <h2>Practical Tools Built for Real Life</h2>
+          <p class="section-subtitle">Every feature is backed by your private account so your records stay organized and accessible whenever you check in.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card card-interactive">
+            <div class="card-body">
+              <div class="card-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </div>
+              <h3>Period &amp; Cycle Tracker</h3>
+              <p class="text-muted">Log start and end dates, flow levels, and cycle history, with honest estimates that clearly note natural variation.</p>
+            </div>
+          </article>
+
+          <article class="card card-interactive">
+            <div class="card-body">
+              <div class="card-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              </div>
+              <h3>Interactive Cycle Calendar</h3>
+              <p class="text-muted">Browse past and upcoming months with color-coded period days, estimated windows, symptom dots, and mood entries.</p>
+            </div>
+          </article>
+
+          <article class="card card-interactive">
+            <div class="card-body">
+              <div class="card-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <h3>My Body Map &amp; Symptoms</h3>
+              <p class="text-muted">Pinpoint discomfort directly on an interactive body map and record symptom severity and custom observations.</p>
+            </div>
+          </article>
+
+          <article class="card card-interactive">
+            <div class="card-body">
+              <div class="card-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              </div>
+              <h3>Private Health Journal</h3>
+              <p class="text-muted">Capture personal reflections, symptom notes, and cycle stories in a calm, date-indexed journal you control.</p>
+            </div>
+          </article>
+
+          <article class="card card-interactive">
+            <div class="card-body">
+              <div class="card-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              </div>
+              <h3>Cycle Insights &amp; Reports</h3>
+              <p class="text-muted">Review visual charts built strictly from your recorded entries and print a clear Health Report for doctor visits.</p>
+            </div>
+          </article>
+
+          <article class="card card-interactive">
+            <div class="card-body">
+              <div class="card-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+              </div>
+              <h3>Emergency Kit &amp; Prep</h3>
+              <p class="text-muted">Stay prepared with customizable period emergency kits for school, office, or travel, plus appointment prep checklists.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Period Wellness Section -->
+    <section class="section">
+      <div class="container editorial-split">
+        <div>
+          <img src="/assets/illustrations/girl-wellness.svg" alt="Illustrated woman resting calmly during self-care" style="max-width:360px; margin:0 auto;">
+        </div>
+        <div>
+          <span class="eyebrow">Period Wellness &amp; Comfort</span>
+          <h2>Supportive Care on Low-Energy Days</h2>
+          <p class="text-muted">
+            When cramps or fatigue arrive, you shouldn't have to search through noisy forums. CycleCare includes a dedicated <strong>Period Pain SOS</strong> guide with warm-compress steps, hydration reminders, rest cues, and clear warning signs for when to contact a healthcare provider.
+          </p>
+          <p class="text-muted">
+            Track daily water intake, sleep quality, and mood alongside custom morning, evening, and period-day routines.
+          </p>
+          <div class="mt-3">
+            <a href="/register" class="btn btn-primary">Explore Wellness Tools</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Nutrition Section -->
+    <section class="section section-blush">
+      <div class="container editorial-split">
+        <div>
+          <span class="eyebrow">Nourishment &amp; Food</span>
+          <h2>Fruit &amp; Meal Inspiration Without Food Guilt</h2>
+          <p class="text-muted">
+            Discover realistic nutritional context on everyday fruits—from iron-supporting pomegranates and hydrating watermelon to potassium-rich bananas—paired with practical breakfast, lunch, dinner, snack, and vegetarian comfort meal ideas.
+          </p>
+          <ul style="padding-left:1.2rem; color:var(--plum-muted); margin-top:0.75rem;">
+            <li>Ingredient lists and simple step-by-step prep</li>
+            <li>Hydration tracker with custom daily goals</li>
+            <li>Balanced, non-restrictive everyday nourishment</li>
+          </ul>
+        </div>
+        <div>
+          <img src="/assets/illustrations/fruits.svg" alt="Botanical illustration of pomegranate, orange slice, and berries" style="max-width:340px; margin:0 auto;">
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Exercise & Self-Care Section -->
+    <section class="section">
+      <div class="container editorial-split">
+        <div>
+          <div class="grid-2">
+            <img src="/assets/illustrations/exercise-yoga.svg" alt="Child's pose illustration" style="border-radius:14px;">
+            <img src="/assets/illustrations/exercise-stretch.svg" alt="Butterfly stretch illustration" style="border-radius:14px;">
+          </div>
+        </div>
+        <div>
+          <span class="eyebrow">Gentle Movement</span>
+          <h2>Stretches &amp; Breathing at Your Own Pace</h2>
+          <p class="text-muted">
+            Browse an illustrated library featuring Child's Pose, Butterfly Stretch, Cat-Cow, gentle walking, and calming breathing exercises. Every movement includes step-by-step instructions, duration, safety notes, and completion logging.
+          </p>
+          <p class="text-handwritten mt-2">Listen to your body first—movement is always optional.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Health Education Section -->
+    <section class="section section-blush">
+      <div class="container">
+        <div class="section-header centered">
+          <span class="eyebrow">Health Literacy</span>
+          <h2>Clear, Evidence-Minded Education</h2>
+          <p class="section-subtitle">
+            Accessible guides written to inform without diagnosing—so you can ask sharper questions and feel confident managing your health.
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <div class="card">
+            <div class="card-body">
+              <h4>4 Cycle Phases</h4>
+              <p class="text-sm text-muted">Learn what happens in the menstrual, follicular, ovulation, and luteal phases without rigid expectations.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <h4>PCOS Awareness Hub</h4>
+              <p class="text-sm text-muted">Understand common symptoms, FAQs, lifestyle context, and how to prepare a symptom log for your clinician.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <h4>Product Guide</h4>
+              <p class="text-sm text-muted">Practical comparison of pads, tampons, menstrual cups, and period underwear with hygiene and safety tips.</p>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <h4>Myth or Fact Quiz</h4>
+              <p class="text-sm text-muted">Test common beliefs about menstrual hygiene, fertility, and exercise with instant educational explanations.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Philosophy Quote Band -->
+    <section class="quote-band">
+      <div class="container">
+        <blockquote>
+          “Understanding your cycle shouldn't require decoding medical jargon or giving up your privacy.”
+        </blockquote>
+        <p class="text-handwritten">The CycleCare Philosophy</p>
+        <div class="mt-3">
+          <a href="/register" class="btn btn-primary btn-lg">Create Your Private Account</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 12. Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="nav-logo mb-2">
+            <span class="nav-logo-mark">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </span>
+            <span>CycleCare</span>
+          </a>
+          <p class="text-sm text-muted" style="max-width:290px;">
+            A personal menstrual health and daily wellness platform built with privacy, clarity, and gentle design in mind.
+          </p>
+        </div>
+        <div>
+          <div class="footer-heading">Platform</div>
+          <ul class="footer-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/about">About CycleCare</a></li>
+            <li><a href="/login">Log In</a></li>
+            <li><a href="/register">Create Account</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Wellness Tools</div>
+          <ul class="footer-links">
+            <li><a href="/tracker">Period Tracker</a></li>
+            <li><a href="/calendar">Cycle Calendar</a></li>
+            <li><a href="/journal">Health Journal</a></li>
+            <li><a href="/report">Health Report</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-heading">Privacy &amp; Care</div>
+          <ul class="footer-links">
+            <li><a href="/privacy">Privacy &amp; Data Info</a></li>
+            <li><a href="/education">Health Education</a></li>
+            <li><a href="/pcos">PCOS Awareness Hub</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 CycleCare. Educational &amp; personal tracking tool—not a substitute for medical care.</span>
+        <a href="/privacy">Your data belongs to you</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

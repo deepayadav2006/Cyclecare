@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Symptom Tracker — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Daily Signals</span>
+          <h1>Symptom Tracker</h1>
+          <p>Record physical symptoms, severity, flow, mood, and personal notes.</p>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Log Form -->
+        <section class="card">
+          <div class="card-header"><h3>Log Symptoms</h3></div>
+          <div class="card-body">
+            <form id="symptom-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="sym-date" class="form-label">Date</label>
+                  <input type="date" id="sym-date" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label for="sym-flow" class="form-label">Flow</label>
+                  <select id="sym-flow" class="form-select">
+                    <option value="">Not specified</option>
+                    <option value="none">None</option>
+                    <option value="spotting">Spotting</option>
+                    <option value="light">Light</option>
+                    <option value="medium">Medium</option>
+                    <option value="heavy">Heavy</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Select Symptoms</label>
+                <div class="chip-group" id="symptom-chips">
+                  <button type="button" class="symptom-chip" data-name="Cramps">Cramps</button>
+                  <button type="button" class="symptom-chip" data-name="Headache">Headache</button>
+                  <button type="button" class="symptom-chip" data-name="Bloating">Bloating</button>
+                  <button type="button" class="symptom-chip" data-name="Acne">Acne</button>
+                  <button type="button" class="symptom-chip" data-name="Fatigue">Fatigue</button>
+                  <button type="button" class="symptom-chip" data-name="Nausea">Nausea</button>
+                  <button type="button" class="symptom-chip" data-name="Breast tenderness">Breast tenderness</button>
+                  <button type="button" class="symptom-chip" data-name="Mood changes">Mood changes</button>
+                  <button type="button" class="symptom-chip" data-name="Lower backache">Lower backache</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="custom-symptom-input" class="form-label">Add Custom Symptom</label>
+                <div class="flex-row">
+                  <input type="text" id="custom-symptom-input" class="form-input" placeholder="e.g. Dizziness, Food cravings">
+                  <button type="button" id="add-custom-sym-btn" class="btn btn-soft">Add</button>
+                </div>
+              </div>
+
+              <div id="severity-sliders-container" class="mb-3"></div>
+
+              <div class="form-group">
+                <label for="sym-mood" class="form-label">Mood</label>
+                <select id="sym-mood" class="form-select">
+                  <option value="">Select mood (optional)</option>
+                  <option value="happy">Happy</option>
+                  <option value="calm">Calm</option>
+                  <option value="energetic">Energetic</option>
+                  <option value="tired">Tired</option>
+                  <option value="anxious">Anxious</option>
+                  <option value="sad">Sad</option>
+                  <option value="irritable">Irritable</option>
+                  <option value="neutral">Neutral</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="sym-notes" class="form-label">Notes</label>
+                <textarea id="sym-notes" class="form-textarea" placeholder="What helped, triggers noticed, or extra context..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Save Symptom Entry</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- History & Stats -->
+        <div class="flex-col" style="gap:1.5rem;">
+          <section class="card">
+            <div class="card-header"><h3>Symptom Summary</h3></div>
+            <div class="card-body" id="symptom-stats-box">
+              <div class="spinner"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h3>Recent Entries</h3></div>
+            <div class="card-body" id="symptom-history-box">
+              <div class="spinner"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="edit-symptom-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Symptom Entry</h3>
+        <button type="button" class="modal-close" onclick="closeModal('edit-symptom-modal')">&times;</button>
+      </div>
+      <form id="edit-symptom-form">
+        <div class="modal-body">
+          <input type="hidden" id="edit-sym-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-sym-date" class="form-label">Date</label>
+              <input type="date" id="edit-sym-date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label for="edit-sym-flow" class="form-label">Flow</label>
+              <select id="edit-sym-flow" class="form-select">
+                <option value="">Not specified</option>
+                <option value="none">None</option>
+                <option value="spotting">Spotting</option>
+                <option value="light">Light</option>
+                <option value="medium">Medium</option>
+                <option value="heavy">Heavy</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-sym-mood" class="form-label">Mood</label>
+            <select id="edit-sym-mood" class="form-select">
+              <option value="">Not specified</option>
+              <option value="happy">Happy</option>
+              <option value="calm">Calm</option>
+              <option value="energetic">Energetic</option>
+              <option value="tired">Tired</option>
+              <option value="anxious">Anxious</option>
+              <option value="sad">Sad</option>
+              <option value="irritable">Irritable</option>
+              <option value="neutral">Neutral</option>
+            </select>
+          </div>
+          <div class="form-group" id="edit-sym-severities"></div>
+          <div class="form-group">
+            <label for="edit-sym-notes" class="form-label">Notes</label>
+            <textarea id="edit-sym-notes" class="form-textarea"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('edit-symptom-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let selectedMap = new Map();
+    let symptomHistory = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+      document.getElementById('sym-date').value = toInputDate();
+
+      document.querySelectorAll('#symptom-chips .symptom-chip').forEach(btn => {
+        btn.addEventListener('click', () => toggleSymptomChip(btn.getAttribute('data-name'), btn));
+      });
+
+      document.getElementById('add-custom-sym-btn').addEventListener('click', () => {
+        const input = document.getElementById('custom-symptom-input');
+        const val = input.value.trim();
+        if (!val) return;
+        if (!selectedMap.has(val)) {
+          selectedMap.set(val, 3);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'symptom-chip active';
+          chip.setAttribute('data-name', val);
+          chip.textContent = val;
+          chip.addEventListener('click', () => toggleSymptomChip(val, chip));
+          document.getElementById('symptom-chips').appendChild(chip);
+          renderSeveritySliders();
+        }
+        input.value = '';
+      });
+
+      document.getElementById('symptom-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (selectedMap.size === 0) {
+          showToast('Please select at least one symptom.', 'error');
+          return;
+        }
+        const symptoms = Array.from(selectedMap.entries()).map(([name, severity]) => ({ name, severity }));
+        try {
+          await apiRequest('/symptoms', {
+            method: 'POST',
+            body: {
+              date: document.getElementById('sym-date').value,
+              flow: document.getElementById('sym-flow').value,
+              mood: document.getElementById('sym-mood').value,
+              notes: document.getElementById('sym-notes').value.trim(),
+              symptoms
+            }
+          });
+          showToast('Symptoms saved!', 'success');
+          selectedMap.clear();
+          document.querySelectorAll('#symptom-chips .symptom-chip').forEach(c => c.classList.remove('active'));
+          document.getElementById('symptom-form').reset();
+          document.getElementById('sym-date').value = toInputDate();
+          renderSeveritySliders();
+          loadSymptomsData();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('edit-symptom-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-sym-id').value;
+        const updatedSyms = [];
+        document.querySelectorAll('#edit-sym-severities input[data-edit-sym]').forEach(inp => {
+          updatedSyms.push({
+            name: inp.getAttribute('data-edit-sym'),
+            severity: parseInt(inp.value, 10) || 3
+          });
+        });
+        try {
+          await apiRequest(`/symptoms/${id}`, {
+            method: 'PUT',
+            body: {
+              date: document.getElementById('edit-sym-date').value,
+              flow: document.getElementById('edit-sym-flow').value,
+              mood: document.getElementById('edit-sym-mood').value,
+              symptoms: updatedSyms.length ? updatedSyms : undefined,
+              notes: document.getElementById('edit-sym-notes').value
+            }
+          });
+          closeModal('edit-symptom-modal');
+          showToast('Entry updated.', 'success');
+          loadSymptomsData();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      await loadSymptomsData();
+    });
+
+    function toggleSymptomChip(name, btn) {
+      if (selectedMap.has(name)) {
+        selectedMap.delete(name);
+        btn.classList.remove('active');
+      } else {
+        selectedMap.set(name, 3);
+        btn.classList.add('active');
+      }
+      renderSeveritySliders();
+    }
+
+    function renderSeveritySliders() {
+      const box = document.getElementById('severity-sliders-container');
+      if (selectedMap.size === 0) { box.innerHTML = ''; return; }
+      box.innerHTML = `<div class="form-label mb-1">Severity (1 = Mild, 5 = Intense)</div>` +
+        Array.from(selectedMap.entries()).map(([name, sev]) => `
+          <div class="flex-between mb-1" style="background:var(--blush);padding:0.45rem 0.75rem;border-radius:8px;">
+            <span class="text-sm" style="font-weight:700;">${escapeHtml(name)}</span>
+            <div class="flex-row">
+              <input type="range" min="1" max="5" value="${sev}" data-sev-for="${escapeHtml(name)}" style="accent-color:var(--pink-deep);">
+              <span class="badge">${sev}/5</span>
+            </div>
+          </div>
+        `).join('');
+
+      box.querySelectorAll('input[type="range"]').forEach(slider => {
+        slider.addEventListener('input', () => {
+          const symName = slider.getAttribute('data-sev-for');
+          selectedMap.set(symName, parseInt(slider.value, 10));
+          slider.nextElementSibling.textContent = `${slider.value}/5`;
+        });
+      });
+    }
+
+    async function loadSymptomsData() {
+      try {
+        const [listRes, statsRes] = await Promise.all([
+          apiRequest('/symptoms?limit=30'),
+          apiRequest('/symptoms/stats')
+        ]);
+        symptomHistory = listRes.symptoms || [];
+        renderStats(statsRes);
+        renderHistory();
+      } catch (err) {
+        document.getElementById('symptom-history-box').innerHTML = `<p class="text-muted text-sm">Could not load symptoms.</p>`;
+        document.getElementById('symptom-stats-box').innerHTML = '';
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderStats(stats) {
+      const box = document.getElementById('symptom-stats-box');
+      const entries = Object.entries(stats.symptomCounts || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      if (entries.length === 0) {
+        box.innerHTML = `<p class="text-muted text-sm">Log symptoms to see your most frequent patterns here.</p>`;
+        return;
+      }
+      box.innerHTML = `<div class="chip-group">${entries.map(([name, count]) =>
+        `<span class="badge">${escapeHtml(name)}: ${count}x</span>`
+      ).join('')}</div>`;
+    }
+
+    function renderHistory() {
+      const box = document.getElementById('symptom-history-box');
+      if (symptomHistory.length === 0) {
+        box.innerHTML = `
+          <div class="empty-state">
+            <img src="/assets/illustrations/girl-empty.svg" alt="No symptoms logged">
+            <h4>No Symptoms Logged Yet</h4>
+            <p>Select how your body feels today using the form to start building your symptom history.</p>
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = symptomHistory.map(entry => `
+        <div style="padding:0.9rem 0; border-bottom:1px solid var(--border-soft);">
+          <div class="flex-between">
+            <strong>${formatDate(entry.date)}</strong>
+            <div class="flex-row">
+              ${entry.flow ? `<span class="badge flow-badge-${escapeHtml(entry.flow)}">${escapeHtml(entry.flow)}</span>` : ''}
+              ${entry.mood ? `<span class="badge badge-neutral">${escapeHtml(entry.mood)}</span>` : ''}
+            </div>
+          </div>
+          <div class="chip-group mt-1">
+            ${entry.symptoms.map(s => `<span class="tag">${escapeHtml(s.name)} (${s.severity}/5)</span>`).join('')}
+          </div>
+          ${entry.notes ? `<p class="text-sm text-muted mt-1">${escapeHtml(entry.notes)}</p>` : ''}
+          <div class="flex-row mt-2">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="openEditSym('${entry._id}')">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteSym('${entry._id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.openEditSym = (id) => {
+      const entry = symptomHistory.find(s => s._id === id);
+      if (!entry) return;
+      document.getElementById('edit-sym-id').value = entry._id;
+      document.getElementById('edit-sym-date').value = formatDate(entry.date, 'iso');
+      document.getElementById('edit-sym-flow').value = entry.flow || '';
+      document.getElementById('edit-sym-mood').value = entry.mood || '';
+      document.getElementById('edit-sym-notes').value = entry.notes || '';
+      const sevBox = document.getElementById('edit-sym-severities');
+      sevBox.innerHTML = `<label class="form-label">Symptom Severity (1–5)</label>` +
+        (entry.symptoms || []).map(s => `
+          <div class="flex-between mb-1" style="background:var(--blush);padding:0.4rem 0.75rem;border-radius:8px;">
+            <span class="text-sm" style="font-weight:700;">${escapeHtml(s.name)}</span>
+            <input type="number" min="1" max="5" value="${s.severity}" data-edit-sym="${escapeHtml(s.name)}" class="form-input" style="max-width:74px;padding:0.25rem 0.5rem;">
+          </div>
+        `).join('');
+      openModal('edit-symptom-modal');
+    };
+
+    window.deleteSym = async (id) => {
+      if (!confirm('Delete this symptom entry?')) return;
+      try {
+        await apiRequest(`/symptoms/${id}`, { method: 'DELETE' });
+        showToast('Symptom entry deleted.', 'success');
+        loadSymptomsData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>

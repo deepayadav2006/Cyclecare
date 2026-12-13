@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Period Emergency Kit — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Preparedness</span>
+          <h1>Period Emergency Kit</h1>
+          <p>Keep a digital packing checklist for your everyday pouch—customize and save your items.</p>
+        </div>
+        <div class="flex-row">
+          <button type="button" class="btn btn-soft" onclick="resetKit()">Reset Checks</button>
+          <button type="button" class="btn btn-primary" onclick="saveKit()">Save Kit</button>
+        </div>
+      </div>
+
+      <section class="card mb-4" style="max-width:780px;">
+        <div class="card-body">
+          <div class="flex-between mb-2">
+            <strong>Packing Progress</strong>
+            <span class="badge" id="kit-progress-text">0 / 0 packed</span>
+          </div>
+          <div class="progress-bar mb-4"><div class="progress-fill" id="kit-progress-bar" style="width:0%;"></div></div>
+
+          <form id="add-kit-form" class="flex-row mb-3">
+            <input type="text" id="new-kit-item" class="form-input" placeholder="Add a custom kit item (e.g. peppermint oil, extra hair tie)..." required>
+            <button type="submit" class="btn btn-soft">Add Item</button>
+          </form>
+
+          <div class="checklist" id="kit-checklist">
+            <div class="spinner"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const DEFAULT_KIT = [
+      'Pads (regular & overnight)',
+      'Tampons',
+      'Menstrual cup (sanitized in pouch)',
+      'Period underwear',
+      'Spare clean underwear',
+      'Tissues',
+      'Unscented wet wipes',
+      'Hand sanitizer',
+      'Small zip bag for used items / spare clothes',
+      'Pain relief (if recommended for you)',
+      'Portable heating patch',
+      'Comfort tea bag or small snack'
+    ];
+    let kitItems = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      document.getElementById('add-kit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-kit-item');
+        const val = input.value.trim();
+        if (!val) return;
+        kitItems.push({ name: val, checked: false });
+        input.value = '';
+        renderKit();
+        saveKit(true);
+      });
+
+      await loadKit();
+    });
+
+    async function loadKit() {
+      try {
+        const res = await apiRequest('/wellness/checklist?type=emergency-kit');
+        if (res.checklist && res.checklist.checklistItems && res.checklist.checklistItems.length > 0) {
+          kitItems = res.checklist.checklistItems;
+        } else {
+          kitItems = DEFAULT_KIT.map(name => ({ name, checked: false }));
+        }
+      } catch (err) {
+        kitItems = DEFAULT_KIT.map(name => ({ name, checked: false }));
+      }
+      renderKit();
+    }
+
+    function renderKit() {
+      const packed = kitItems.filter(i => i.checked).length;
+      const total = kitItems.length;
+      const pct = total ? Math.round((packed / total) * 100) : 0;
+      document.getElementById('kit-progress-text').textContent = `${packed} / ${total} packed`;
+      document.getElementById('kit-progress-bar').style.width = `${pct}%`;
+
+      document.getElementById('kit-checklist').innerHTML = kitItems.map((item, idx) => `
+        <div class="checklist-item ${item.checked ? 'checked' : ''}">
+          <label class="checklist-checkbox">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleKit(${idx})">
+            <span class="checklist-label">${escapeHtml(item.name)}</span>
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="removeKit(${idx})" aria-label="Remove item">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    window.toggleKit = (idx) => {
+      kitItems[idx].checked = !kitItems[idx].checked;
+      renderKit();
+      saveKit(true);
+    };
+
+    window.removeKit = (idx) => {
+      kitItems.splice(idx, 1);
+      renderKit();
+      saveKit(true);
+    };
+
+    window.resetKit = () => {
+      kitItems.forEach(i => i.checked = false);
+      renderKit();
+      saveKit();
+    };
+
+    window.saveKit = async (silent = false) => {
+      try {
+        await apiRequest('/wellness/checklist', {
+          method: 'POST',
+          body: { type: 'emergency-kit', checklistItems: kitItems }
+        });
+        if (!silent) showToast('Emergency kit saved!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>

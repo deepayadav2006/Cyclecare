@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <section class="welcome-banner">
+        <div>
+          <span class="eyebrow" id="today-date">Today</span>
+          <h1 id="welcome-title">Welcome back</h1>
+          <p class="text-muted">Here is your cycle overview and gentle check-in for today.</p>
+          <p class="text-handwritten mt-1" id="daily-affirmation">“Take today one gentle breath at a time.”</p>
+        </div>
+        <img src="/assets/illustrations/girl-welcome.svg" alt="CycleCare greeting illustration" class="welcome-art">
+      </section>
+
+      <!-- Quick Stats Row -->
+      <section class="grid-4 mb-4">
+        <div class="stat-card">
+          <span class="stat-label">Cycle Day</span>
+          <div class="stat-value" id="stat-cycle-day">—</div>
+          <span class="stat-meta" id="stat-phase">Log a period to begin</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Estimated Next Period</span>
+          <div class="stat-value" id="stat-next-period" style="font-size:1.35rem;">—</div>
+          <span class="stat-meta" id="stat-days-until">Estimates vary naturally</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Latest Mood</span>
+          <div class="stat-value" id="stat-mood" style="font-size:1.45rem;">—</div>
+          <span class="stat-meta"><a href="/mood">Check in today &rarr;</a></span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Water Today</span>
+          <div class="stat-value" id="stat-water">0 ml</div>
+          <div class="progress-bar mt-1"><div class="progress-fill" id="stat-water-bar" style="width:0%;"></div></div>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <div class="flex-col" style="gap:1.5rem;">
+          <!-- Cycle Overview Card -->
+          <section class="card">
+            <div class="card-header">
+              <h3>Current Cycle Overview</h3>
+              <a href="/tracker" class="btn btn-soft btn-sm">Log Period</a>
+            </div>
+            <div class="card-body" id="cycle-overview-body">
+              <div class="spinner"></div>
+            </div>
+          </section>
+
+          <!-- Quick Log Mood & Symptoms -->
+          <section class="card">
+            <div class="card-header">
+              <h3>Quick Check-In</h3>
+              <a href="/symptoms" class="text-sm">Full Symptom Log &rarr;</a>
+            </div>
+            <div class="card-body">
+              <p class="text-sm text-muted mb-2">How are you feeling right now? Tap a mood to record it immediately:</p>
+              <div class="mood-grid mb-3" id="quick-mood-grid">
+                <button type="button" class="mood-option" data-mood="happy"><span class="mood-emoji">😊</span>Happy</button>
+                <button type="button" class="mood-option" data-mood="calm"><span class="mood-emoji">😌</span>Calm</button>
+                <button type="button" class="mood-option" data-mood="tired"><span class="mood-emoji">😴</span>Tired</button>
+                <button type="button" class="mood-option" data-mood="anxious"><span class="mood-emoji">😰</span>Anxious</button>
+              </div>
+              <p class="text-sm text-muted mb-1">Quick symptoms today:</p>
+              <div class="chip-group mb-3" id="quick-symptom-chips">
+                <button type="button" class="symptom-chip" data-sym="Cramps">Cramps</button>
+                <button type="button" class="symptom-chip" data-sym="Fatigue">Fatigue</button>
+                <button type="button" class="symptom-chip" data-sym="Bloating">Bloating</button>
+                <button type="button" class="symptom-chip" data-sym="Headache">Headache</button>
+                <button type="button" class="symptom-chip" data-sym="Acne">Acne</button>
+              </div>
+              <div class="flex-between" style="flex-wrap:wrap; gap:0.5rem;">
+                <button type="button" id="quick-sym-save-btn" class="btn btn-primary btn-sm">Log Selected Symptoms</button>
+                <button type="button" id="quick-water-btn" class="btn btn-soft btn-sm">+250ml Water</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Recent Journal Entries -->
+          <section class="card">
+            <div class="card-header">
+              <h3>Recent Health Journal</h3>
+              <a href="/journal" class="btn btn-ghost btn-sm">Open Journal</a>
+            </div>
+            <div class="card-body" id="recent-journal-body">
+              <div class="spinner"></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="flex-col" style="gap:1.5rem;">
+          <!-- Calendar Preview -->
+          <section class="card">
+            <div class="card-header">
+              <h3 id="mini-cal-title">This Month</h3>
+              <a href="/calendar" class="text-sm">Full Calendar &rarr;</a>
+            </div>
+            <div class="card-body">
+              <div class="calendar-weekdays">
+                <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+              </div>
+              <div class="calendar-grid" id="mini-calendar-grid"></div>
+            </div>
+          </section>
+
+          <!-- Today's Wellness Suggestions -->
+          <section class="card">
+            <div class="card-header">
+              <h3>Daily Care Picks</h3>
+              <a href="/selfcare" class="text-sm">More &rarr;</a>
+            </div>
+            <div class="card-body flex-col" style="gap:0.85rem;">
+              <div class="flex-between">
+                <div>
+                  <strong>Sleep Summary</strong>
+                  <div class="text-sm text-muted" id="sleep-summary-text">Loading sleep logs...</div>
+                </div>
+                <a href="/sleep" class="btn btn-soft btn-sm">Log</a>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--border-soft);">
+              <div>
+                <strong>Gentle Exercise Suggestion</strong>
+                <p class="text-sm text-muted">Butterfly Stretch (2 min) — gentle hip &amp; pelvic tension release.</p>
+                <a href="/exercises" class="text-sm" style="font-weight:700;">Open Exercise Library &rarr;</a>
+              </div>
+              <hr style="border:none;border-top:1px solid var(--border-soft);">
+              <div>
+                <strong>Nourishing Food Idea</strong>
+                <p class="text-sm text-muted">Warm oat bowl with berries &amp; pumpkin seeds, or hydrating watermelon.</p>
+                <a href="/meals" class="text-sm" style="font-weight:700;">Browse Meal Ideas &rarr;</a>
+              </div>
+            </div>
+          </section>
+
+          <!-- Quick Access Links -->
+          <section class="card">
+            <div class="card-header"><h3>Quick Access</h3></div>
+            <div class="card-body">
+              <div class="quick-actions-grid">
+                <a href="/painsos" class="quick-action-tile"><span>Period Pain SOS</span><span class="text-xs text-muted">Comfort guide</span></a>
+                <a href="/bodymap" class="quick-action-tile"><span>My Body Map</span><span class="text-xs text-muted">Pinpoint soreness</span></a>
+                <a href="/report" class="quick-action-tile"><span>Health Report</span><span class="text-xs text-muted">Doctor summary</span></a>
+                <a href="/reminders" class="quick-action-tile"><span>Reminders</span><span class="text-xs text-muted">Stay on track</span></a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      document.getElementById('welcome-title').textContent = `Welcome back, ${user.name.split(' ')[0]}`;
+      document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      });
+
+      const affirmations = [
+        '“Your body deserves patience, warmth, and honest care.”',
+        '“Small daily check-ins build lasting clarity.”',
+        '“Rest is a productive part of your cycle.”',
+        '“Notice how you feel today without judgment.”'
+      ];
+      document.getElementById('daily-affirmation').textContent =
+        affirmations[new Date().getDate() % affirmations.length];
+
+      // Load dashboard data in parallel
+      const [predRes, cyclesRes, hydrationRes, moodRes, sleepRes, journalRes] = await Promise.allSettled([
+        apiRequest('/cycles/prediction'),
+        apiRequest('/cycles'),
+        apiRequest('/wellness/hydration'),
+        apiRequest('/wellness/mood?limit=1'),
+        apiRequest('/wellness/sleep?limit=3'),
+        apiRequest('/journals?limit=3')
+      ]);
+
+      // Prediction & Cycle Overview
+      const overviewEl = document.getElementById('cycle-overview-body');
+      if (predRes.status === 'fulfilled' && predRes.value.prediction) {
+        const p = predRes.value.prediction;
+        const nextDate = new Date(p.nextPeriodDate);
+        const daysLeft = Math.ceil((nextDate - new Date()) / 86400000);
+
+        document.getElementById('stat-cycle-day').textContent = `Day ${p.currentCycleDay}`;
+        document.getElementById('stat-phase').textContent = PHASE_LABELS[p.currentPhase] || p.currentPhase;
+        document.getElementById('stat-next-period').textContent = formatDate(p.nextPeriodDate, 'short');
+        document.getElementById('stat-days-until').textContent =
+          daysLeft > 0 ? `Est. in ~${daysLeft} days (${p.confidence} confidence)` : 'Estimated window is here';
+
+        overviewEl.innerHTML = `
+          <div class="flex-between mb-3">
+            <div>
+              <span class="badge phase-badge-${escapeHtml(p.currentPhase)}">${escapeHtml(PHASE_LABELS[p.currentPhase] || p.currentPhase)}</span>
+              <p class="mt-2 text-muted text-sm">Last period started <strong>${formatDate(p.lastPeriodStart)}</strong> &middot; Avg cycle ~${p.avgCycleLength} days &middot; Avg period ~${p.avgPeriodLength} days.</p>
+            </div>
+            <a href="/phases" class="btn btn-secondary btn-sm">Learn About This Phase</a>
+          </div>
+          <div class="medical-disclaimer" style="margin-top:0.5rem;">
+            <strong>Note:</strong> ${escapeHtml(predRes.value.message)}
+          </div>
+        `;
+      } else {
+        overviewEl.innerHTML = `
+          <div class="empty-state" style="padding:1.5rem;">
+            <img src="/assets/illustrations/girl-empty.svg" alt="Empty cycle state" style="width:110px;">
+            <h4>No Period Logged Yet</h4>
+            <p>Add your most recent period dates to see your current cycle day, phase overview, and estimated window.</p>
+            <a href="/tracker" class="btn btn-primary btn-sm">Log Your First Period</a>
+          </div>
+        `;
+      }
+
+      // Hydration
+      if (hydrationRes.status === 'fulfilled' && hydrationRes.value.hydration) {
+        const h = hydrationRes.value.hydration;
+        const pct = Math.min(100, Math.round(((h.waterIntake || 0) / (h.waterGoal || 2000)) * 100));
+        document.getElementById('stat-water').textContent = `${h.waterIntake || 0} / ${h.waterGoal || 2000} ml`;
+        document.getElementById('stat-water-bar').style.width = `${pct}%`;
+      }
+
+      // Latest mood
+      if (moodRes.status === 'fulfilled' && moodRes.value.moods && moodRes.value.moods.length > 0) {
+        const latest = moodRes.value.moods[0];
+        const info = MOOD_MAP[latest.mood] || { emoji: '💭', label: latest.mood };
+        document.getElementById('stat-mood').textContent = `${info.emoji} ${info.label}`;
+      }
+
+      // Sleep summary
+      const sleepTextEl = document.getElementById('sleep-summary-text');
+      if (sleepRes.status === 'fulfilled' && sleepRes.value.sleep && sleepRes.value.sleep.length > 0) {
+        const recent = sleepRes.value.sleep[0];
+        sleepTextEl.textContent = `Last logged: ${recent.sleepHours || 0} hrs (${recent.sleepQuality || 'recorded'}) on ${formatDate(recent.date, 'short')}`;
+      } else {
+        sleepTextEl.textContent = 'No sleep entries yet. Track tonight’s rest.';
+      }
+
+      // Recent journals
+      const journalEl = document.getElementById('recent-journal-body');
+      if (journalRes.status === 'fulfilled' && journalRes.value.entries && journalRes.value.entries.length > 0) {
+        journalEl.innerHTML = journalRes.value.entries.map(entry => `
+          <div style="padding:0.75rem 0; border-bottom:1px solid var(--blush);">
+            <div class="flex-between">
+              <strong>${escapeHtml(entry.title || 'Daily Reflection')}</strong>
+              <span class="text-xs text-muted">${formatDate(entry.date, 'short')}</span>
+            </div>
+            <p class="text-sm text-muted mt-1">${escapeHtml(entry.content.slice(0, 120))}${entry.content.length > 120 ? '...' : ''}</p>
+          </div>
+        `).join('');
+      } else {
+        journalEl.innerHTML = `<p class="text-muted text-sm">No journal entries yet. <a href="/journal">Write your first note &rarr;</a></p>`;
+      }
+
+      // Mini calendar
+      const cycles = cyclesRes.status === 'fulfilled' ? cyclesRes.value.cycles : [];
+      const prediction = predRes.status === 'fulfilled' ? predRes.value.prediction : null;
+      renderMiniCalendar(cycles, prediction);
+
+      // Quick mood buttons
+      document.querySelectorAll('#quick-mood-grid .mood-option').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const mood = btn.getAttribute('data-mood');
+          try {
+            await apiRequest('/wellness/mood', { method: 'POST', body: { mood, date: toInputDate() } });
+            document.querySelectorAll('#quick-mood-grid .mood-option').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const info = MOOD_MAP[mood];
+            document.getElementById('stat-mood').textContent = `${info.emoji} ${info.label}`;
+            showToast(`Mood "${info.label}" saved!`, 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+        });
+      });
+
+      // Quick symptom chips
+      const quickSyms = new Set();
+      document.querySelectorAll('#quick-symptom-chips .symptom-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const sym = chip.getAttribute('data-sym');
+          if (quickSyms.has(sym)) {
+            quickSyms.delete(sym);
+            chip.classList.remove('active');
+          } else {
+            quickSyms.add(sym);
+            chip.classList.add('active');
+          }
+        });
+      });
+
+      document.getElementById('quick-sym-save-btn').addEventListener('click', async () => {
+        if (quickSyms.size === 0) {
+          showToast('Tap one or more symptom chips first.', 'error');
+          return;
+        }
+        try {
+          await apiRequest('/symptoms', {
+            method: 'POST',
+            body: {
+              date: toInputDate(),
+              symptoms: Array.from(quickSyms).map(name => ({ name, severity: 3 }))
+            }
+          });
+          quickSyms.clear();
+          document.querySelectorAll('#quick-symptom-chips .symptom-chip').forEach(c => c.classList.remove('active'));
+          showToast('Symptoms logged for today!', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('quick-water-btn').addEventListener('click', async () => {
+        try {
+          const res = await apiRequest('/wellness/hydration', { method: 'POST', body: { amount: 250 } });
+          const h = res.hydration;
+          const pct = Math.min(100, Math.round(((h.waterIntake || 0) / (h.waterGoal || 2000)) * 100));
+          document.getElementById('stat-water').textContent = `${h.waterIntake || 0} / ${h.waterGoal || 2000} ml`;
+          document.getElementById('stat-water-bar').style.width = `${pct}%`;
+          showToast('Added 250 ml water!', 'success');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    });
+
+    function renderMiniCalendar(cycles, prediction) {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      document.getElementById('mini-cal-title').textContent = now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const grid = document.getElementById('mini-calendar-grid');
+      let html = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        html += `<div class="calendar-day calendar-day--empty" style="min-height:34px;"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const targetKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isToday = day === now.getDate();
+        let isPeriod = false;
+        let isPredicted = false;
+
+        cycles.forEach(c => {
+          const startKey = String(c.startDate).slice(0, 10);
+          let endKey;
+          if (c.endDate) {
+            endKey = String(c.endDate).slice(0, 10);
+          } else {
+            const endDt = new Date(startKey + 'T00:00:00Z');
+            endDt.setUTCDate(endDt.getUTCDate() + 4);
+            endKey = endDt.toISOString().slice(0, 10);
+          }
+          if (targetKey >= startKey && targetKey <= endKey) isPeriod = true;
+        });
+
+        if (!isPeriod && prediction && prediction.nextPeriodDate) {
+          const pStartKey = String(prediction.nextPeriodDate).slice(0, 10);
+          const pEndDt = new Date(pStartKey + 'T00:00:00Z');
+          pEndDt.setUTCDate(pEndDt.getUTCDate() + ((prediction.avgPeriodLength || 5) - 1));
+          const pEndKey = pEndDt.toISOString().slice(0, 10);
+          if (targetKey >= pStartKey && targetKey <= pEndKey) isPredicted = true;
+        }
+
+        const cls = [
+          'calendar-day',
+          isToday ? 'calendar-day--today' : '',
+          isPeriod ? 'calendar-day--period' : '',
+          isPredicted ? 'calendar-day--predicted' : ''
+        ].filter(Boolean).join(' ');
+
+        html += `<div class="${cls}" style="min-height:34px; padding:0.25rem; font-size:0.8rem;">${day}</div>`;
+      }
+      grid.innerHTML = html;
+    }
+  </script>
+</body>
+</html>

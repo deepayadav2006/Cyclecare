@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Myth or Fact Quiz — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Interactive Learning</span>
+          <h1>Myth or Fact Quiz</h1>
+          <p>Test your knowledge about menstrual health, period hygiene, and cycle myths.</p>
+        </div>
+      </div>
+
+      <div class="card" style="max-width:720px;">
+        <div class="card-body" id="quiz-container"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const QUESTIONS = [
+      { q: 'You should avoid all exercise during your period.', ans: 'Myth', exp: 'Gentle movement like walking, yoga, or stretching is safe for most people and can even ease mild cramps and boost mood.' },
+      { q: 'Menstrual cycles vary naturally and are not always exactly 28 days.', ans: 'Fact', exp: 'While 28 days is often cited as an average, healthy adult cycles typically range from 21 to 35 days.' },
+      { q: 'It is impossible to get pregnant during your period.', ans: 'Myth', exp: 'Sperm can survive up to 5 days inside the reproductive tract, so intercourse late in a period or in a shorter cycle can still overlap with ovulation.' },
+      { q: 'Menstrual blood is "dirty" or toxic waste.', ans: 'Myth', exp: 'Period fluid is normal blood, uterine lining tissue, and cervical mucus—not toxins.' },
+      { q: 'High stress or disrupted sleep can shift when your period arrives.', ans: 'Fact', exp: 'Stress hormones can influence the brain signals (GnRH) that time ovulation, delaying or shifting a cycle.' },
+      { q: 'Tampons should be changed every 4 to 8 hours.', ans: 'Fact', exp: 'Changing tampons at least every 4–8 hours lowers the risk of Toxic Shock Syndrome (TSS) and irritation.' },
+      { q: 'Dark brown period blood automatically indicates an infection.', ans: 'Myth', exp: 'Brown blood is usually older blood that took longer to exit and oxidized—common at the start or end of a period.' },
+      { q: 'On average, people lose about 2 to 4 tablespoons of blood per period.', ans: 'Fact', exp: 'Typical blood volume is around 30–60 ml total, though extra uterine fluid makes it look larger.' },
+      { q: 'Hormonal fluctuations across the cycle can affect energy and mood.', ans: 'Fact', exp: 'Estrogen and progesterone shifts interact with neurotransmitters, though every individual responds differently.' },
+      { q: 'PMS symptoms are imaginary.', ans: 'Myth', exp: 'Premenstrual physical and emotional symptoms are real physiological responses to hormonal changes in the luteal phase.' },
+      { q: 'Washing hair or showering during a period stops flow or harms health.', ans: 'Myth', exp: 'Warm showers are completely safe, hygienic, and can actually feel soothing on cramped muscles.' },
+      { q: 'Severe, debilitating period pain should be discussed with a doctor rather than ignored.', ans: 'Fact', exp: 'While mild cramping is common, severe pain interfering with daily life warrants evaluation for causes like endometriosis or fibroids.' }
+    ];
+
+    let qIdx = 0;
+    let score = 0;
+    let answered = false;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+      renderQuestion();
+    });
+
+    function renderQuestion() {
+      const box = document.getElementById('quiz-container');
+      if (qIdx >= QUESTIONS.length) {
+        box.innerHTML = `
+          <div class="text-center p-2">
+            <img src="/assets/illustrations/girl-welcome.svg" alt="Quiz finished" style="width:150px; margin:0 auto 1rem;">
+            <span class="eyebrow">Quiz Complete</span>
+            <h2>You Scored ${score} out of ${QUESTIONS.length}</h2>
+            <p class="text-muted mt-1 mb-4">Knowledge helps replace stigma and guesswork with calm confidence.</p>
+            <div class="flex-center" style="gap:0.75rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="qIdx=0;score=0;answered=false;renderQuestion();">Play Again</button>
+              <a href="/education" class="btn btn-secondary">Read Health Education</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const item = QUESTIONS[qIdx];
+      const pct = Math.round(((qIdx) / QUESTIONS.length) * 100);
+      answered = false;
+
+      box.innerHTML = `
+        <div class="flex-between mb-2 text-sm text-muted">
+          <span>Question ${qIdx + 1} of ${QUESTIONS.length}</span>
+          <span>Score: ${score}</span>
+        </div>
+        <div class="progress-bar mb-4"><div class="progress-fill" style="width:${pct}%;"></div></div>
+        <h2 class="mb-4">${escapeHtml(item.q)}</h2>
+        <div class="grid-2 mb-3">
+          <button type="button" class="quiz-option" id="opt-fact" onclick="answerQuiz('Fact')">Fact</button>
+          <button type="button" class="quiz-option" id="opt-myth" onclick="answerQuiz('Myth')">Myth</button>
+        </div>
+        <div id="quiz-feedback" class="hidden"></div>
+      `;
+    }
+
+    window.answerQuiz = (choice) => {
+      if (answered) return;
+      answered = true;
+      const item = QUESTIONS[qIdx];
+      const isCorrect = choice === item.ans;
+      if (isCorrect) score++;
+
+      const factBtn = document.getElementById('opt-fact');
+      const mythBtn = document.getElementById('opt-myth');
+      factBtn.disabled = true;
+      mythBtn.disabled = true;
+
+      const chosenBtn = choice === 'Fact' ? factBtn : mythBtn;
+      chosenBtn.classList.add(isCorrect ? 'quiz-option--correct' : 'quiz-option--incorrect');
+      if (!isCorrect) {
+        const rightBtn = item.ans === 'Fact' ? factBtn : mythBtn;
+        rightBtn.classList.add('quiz-option--correct');
+      }
+
+      const fb = document.getElementById('quiz-feedback');
+      fb.className = `alert ${isCorrect ? 'alert-success' : 'alert-warning'} mt-3`;
+      fb.style.flexDirection = 'column';
+      fb.innerHTML = `
+        <strong>${isCorrect ? 'Correct!' : 'Not quite —'} Answer: ${item.ans}</strong>
+        <p class="text-sm">${escapeHtml(item.exp)}</p>
+        <div><button type="button" class="btn btn-primary btn-sm mt-1" onclick="qIdx++;renderQuestion();">${qIdx + 1 < QUESTIONS.length ? 'Next Question' : 'See Results'}</button></div>
+      `;
+    };
+  </script>
+</body>
+</html>

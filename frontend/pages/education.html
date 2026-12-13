@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Women's Health Education — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Health Literacy</span>
+          <h1>Women's Health Education</h1>
+          <p>Clear, approachable guides on menstruation, hygiene, cycle biology, and reproductive health.</p>
+        </div>
+        <a href="/quiz" class="btn btn-soft">Try Myth or Fact Quiz</a>
+      </div>
+
+      <div class="accordion-list">
+        <div class="accordion-item open">
+          <button type="button" class="accordion-trigger">
+            <span>1. Understanding Menstruation</span><span>+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Menstruation is the monthly shedding of the uterus's inner lining (endometrium) when pregnancy does not happen. Blood and tissue exit through the cervix and vagina over roughly 2 to 7 days.</p>
+            <ul style="padding-left:1.2rem; margin-top:0.5rem;">
+              <li>Typical blood volume over an entire period is around 30–60 ml (about 2–4 tablespoons), though it can look like more due to other fluids.</li>
+              <li>Color can naturally range from bright red to dark brown or rust depending on flow speed and oxidation.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger">
+            <span>2. Menstrual Hygiene &amp; Everyday Safety</span><span>+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Good menstrual hygiene protects comfort and prevents skin irritation or infections:</p>
+            <ul style="padding-left:1.2rem; margin-top:0.5rem;">
+              <li>Change pads every 4–6 hours and tampons every 4–8 hours (never exceed 8 hours for tampons due to Toxic Shock Syndrome risk).</li>
+              <li>Wash reusable menstrual cups with mild unscented soap and water between wears and sanitize between cycles per manufacturer directions.</li>
+              <li>Wash hands before and after changing products; rinse gently with plain warm water rather than scented washes or douching.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger">
+            <span>3. Cycle Basics &amp; Normal Variation</span><span>+</span>
+          </button>
+          <div class="accordion-content">
+            <p>A cycle is counted from the first day of one period to the first day of the next. Adult cycles commonly span 21 to 35 days; adolescent cycles can be wider (21–45 days) as hormones stabilize.</p>
+            <p>Illness, sleep disruption, travel, sudden stress, and changes in weight or exercise can temporarily shift ovulation and delay or shorten a period.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger">
+            <span>4. Reproductive Health Basics</span><span>+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Key parts of the menstrual system include the ovaries (which store eggs and produce estrogen and progesterone), fallopian tubes, uterus, cervix, and vagina. Routine preventive care—such as cervical screenings (Pap/HPV tests) when recommended for your age and discussing irregular bleeding—helps catch concerns early.</p>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <button type="button" class="accordion-trigger">
+            <span>5. When to Seek Medical Help</span><span>+</span>
+          </button>
+          <div class="accordion-content">
+            <p>Consult a doctor or gynecologist if you notice:</p>
+            <ul style="padding-left:1.2rem; margin-top:0.5rem;">
+              <li>Cycles consistently shorter than 21 days or longer than 35 days, or missing periods for 3+ months (not due to pregnancy)</li>
+              <li>Bleeding between periods or after intercourse</li>
+              <li>Periods lasting longer than 7–8 days, passing clots larger than a quarter frequently, or soaking a pad/tampon hourly</li>
+              <li>Severe pain that interferes with school, work, or sleep</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="medical-disclaimer">
+        <strong>Educational Purpose:</strong> Information here is provided for general health literacy and does not substitute for evaluation by a qualified healthcare professional.
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => initAuthenticatedPage());
+  </script>
+</body>
+</html>

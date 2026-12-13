@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor Visit Prep — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Appointment Planning</span>
+          <h1>Doctor Visit Prep</h1>
+          <p>Organize questions, concerns, your recorded cycle &amp; symptom history, and what to bring.</p>
+        </div>
+        <div class="flex-row no-print">
+          <a href="/report" class="btn btn-soft">Open Full Health Report</a>
+          <button type="button" class="btn btn-primary" onclick="window.print()">Print Prep Sheet</button>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="flex-col" style="gap:1.5rem;">
+          <section class="card">
+            <div class="card-header"><h3>Questions to Ask</h3></div>
+            <div class="card-body">
+              <form id="add-q-form" class="flex-row mb-3 no-print">
+                <input type="text" id="new-question" class="form-input" placeholder="Add a question for your doctor..." required>
+                <button type="submit" class="btn btn-soft">Add</button>
+              </form>
+              <div class="checklist" id="questions-list"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h3>Concerns &amp; Notes</h3>
+              <button type="button" class="btn btn-primary btn-sm no-print" onclick="saveDoctorPrep()">Save Notes</button>
+            </div>
+            <div class="card-body">
+              <textarea id="doctor-concerns" class="form-textarea" style="min-height:130px;" placeholder="Describe symptoms, timing, medications tried, or specific concerns..."></textarea>
+            </div>
+          </section>
+        </div>
+
+        <div class="flex-col" style="gap:1.5rem;">
+          <section class="card">
+            <div class="card-header"><h3>Appointment Checklist</h3></div>
+            <div class="card-body">
+              <div class="checklist" id="appt-checklist"></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-header"><h3>Recent Cycle &amp; Symptom Snapshot</h3></div>
+            <div class="card-body" id="doctor-snapshot">
+              <div class="spinner"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const DEFAULT_QUESTIONS = [
+      'Is my recorded cycle length and flow pattern within a typical range for me?',
+      'Should I have any blood work or evaluations for these recurring symptoms?',
+      'What options or follow-up steps do you recommend?'
+    ];
+    const DEFAULT_APPT_ITEMS = [
+      'Photo ID and insurance card',
+      'List of current medications & supplements',
+      'Printed CycleCare Health Report',
+      'Dates of last 3–6 periods',
+      'Questions list above'
+    ];
+
+    let questions = [];
+    let apptItems = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      document.getElementById('add-q-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-question');
+        const val = input.value.trim();
+        if (!val) return;
+        questions.push({ name: val, checked: false });
+        input.value = '';
+        renderQuestions();
+        saveDoctorPrep(true);
+      });
+
+      await Promise.all([loadPrepData(), loadMedicalSnapshot()]);
+    });
+
+    async function loadPrepData() {
+      const [qRes, aRes] = await Promise.allSettled([
+        apiRequest('/wellness/checklist?type=doctor-questions'),
+        apiRequest('/wellness/checklist?type=doctor-appt')
+      ]);
+
+      if (qRes.status === 'fulfilled' && qRes.value.checklist && qRes.value.checklist.checklistItems?.length) {
+        questions = qRes.value.checklist.checklistItems;
+        document.getElementById('doctor-concerns').value = qRes.value.checklist.notes || '';
+      } else {
+        questions = DEFAULT_QUESTIONS.map(name => ({ name, checked: false }));
+      }
+
+      if (aRes.status === 'fulfilled' && aRes.value.checklist && aRes.value.checklist.checklistItems?.length) {
+        apptItems = aRes.value.checklist.checklistItems;
+      } else {
+        apptItems = DEFAULT_APPT_ITEMS.map(name => ({ name, checked: false }));
+      }
+
+      renderQuestions();
+      renderAppt();
+    }
+
+    function renderQuestions() {
+      document.getElementById('questions-list').innerHTML = questions.map((q, idx) => `
+        <div class="checklist-item ${q.checked ? 'checked' : ''}">
+          <label class="checklist-checkbox">
+            <input type="checkbox" ${q.checked ? 'checked' : ''} onchange="questions[${idx}].checked=!questions[${idx}].checked;renderQuestions();saveDoctorPrep(true);">
+            <span class="checklist-label">${escapeHtml(q.name)}</span>
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm no-print" onclick="questions.splice(${idx},1);renderQuestions();saveDoctorPrep(true);">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    function renderAppt() {
+      document.getElementById('appt-checklist').innerHTML = apptItems.map((item, idx) => `
+        <div class="checklist-item ${item.checked ? 'checked' : ''}">
+          <label class="checklist-checkbox">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="apptItems[${idx}].checked=!apptItems[${idx}].checked;renderAppt();saveAppt();">
+            <span class="checklist-label">${escapeHtml(item.name)}</span>
+          </label>
+        </div>
+      `).join('');
+    }
+
+    async function saveAppt() {
+      try {
+        await apiRequest('/wellness/checklist', {
+          method: 'POST',
+          body: { type: 'doctor-appt', checklistItems: apptItems }
+        });
+      } catch (e) {}
+    }
+
+    window.saveDoctorPrep = async (silent = false) => {
+      try {
+        await apiRequest('/wellness/checklist', {
+          method: 'POST',
+          body: {
+            type: 'doctor-questions',
+            checklistItems: questions,
+            notes: document.getElementById('doctor-concerns').value.trim()
+          }
+        });
+        if (!silent) showToast('Doctor prep notes saved!', 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    };
+
+    async function loadMedicalSnapshot() {
+      const box = document.getElementById('doctor-snapshot');
+      try {
+        const [cRes, sRes] = await Promise.all([apiRequest('/cycles'), apiRequest('/symptoms?limit=8')]);
+        const cycles = (cRes.cycles || []).slice(0, 5);
+        const syms = sRes.symptoms || [];
+
+        let html = '<h4>Recent Periods</h4>';
+        html += cycles.length
+          ? `<ul style="padding-left:1.1rem;" class="text-sm text-muted mb-3">${cycles.map(c => `<li>${formatDate(c.startDate)} (${escapeHtml(c.flowLevel)}${c.periodLength ? `, ${c.periodLength}d` : ''})</li>`).join('')}</ul>`
+          : `<p class="text-sm text-muted mb-3">No cycles logged yet.</p>`;
+
+        html += '<h4>Recent Symptoms</h4>';
+        html += syms.length
+          ? `<ul style="padding-left:1.1rem;" class="text-sm text-muted">${syms.map(s => `<li>${formatDate(s.date, 'short')}: ${s.symptoms.map(x => `${escapeHtml(x.name)} (${x.severity}/5)`).join(', ')}</li>`).join('')}</ul>`
+          : `<p class="text-sm text-muted">No symptoms logged yet.</p>`;
+
+        box.innerHTML = html;
+      } catch (err) {
+        box.innerHTML = `<p class="text-sm text-muted">Unable to load history snapshot.</p>`;
+      }
+    }
+  </script>
+</body>
+</html>

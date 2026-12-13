@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Self-Care Suggestions — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Gentle Habits</span>
+          <h1>Daily Self-Care Suggestions</h1>
+          <p>Practical, non-diagnostic ideas for movement, rest, hydration, meals, and mindfulness.</p>
+        </div>
+      </div>
+
+      <section class="card mb-4">
+        <div class="card-body editorial-split" style="gap:2rem;">
+          <div>
+            <span class="eyebrow">Today's Note</span>
+            <p class="text-handwritten" style="font-size:1.75rem;" id="selfcare-affirmation">“Progress looks different every week—gentle care still counts.”</p>
+            <p class="text-muted mt-2">Choose one or two small habits below that fit your energy right now.</p>
+          </div>
+          <img src="/assets/illustrations/girl-wellness.svg" alt="Woman practicing calm self-care" style="max-width:210px; margin:0 auto;">
+        </div>
+      </section>
+
+      <div class="grid-3 mb-4">
+        <article class="card"><div class="card-body">
+          <h3>Gentle Movement</h3>
+          <ul style="padding-left:1.1rem;" class="text-sm text-muted">
+            <li>10-minute outdoor walk for fresh air</li>
+            <li>Child's Pose or Butterfly Stretch</li>
+            <li>Shoulder rolls between study or desk blocks</li>
+          </ul>
+          <a href="/exercises" class="text-sm mt-2" style="display:inline-block;font-weight:700;">Open Exercise Library &rarr;</a>
+        </div></article>
+
+        <article class="card"><div class="card-body">
+          <h3>Rest &amp; Recovery</h3>
+          <ul style="padding-left:1.1rem;" class="text-sm text-muted">
+            <li>20-minute afternoon screen-free rest</li>
+            <li>Dim lights 45 minutes before sleep</li>
+            <li>Soft pillow support under knees when resting</li>
+          </ul>
+          <a href="/sleep" class="text-sm mt-2" style="display:inline-block;font-weight:700;">Log Sleep &rarr;</a>
+        </div></article>
+
+        <article class="card"><div class="card-body">
+          <h3>Hydration</h3>
+          <ul style="padding-left:1.1rem;" class="text-sm text-muted">
+            <li>One full glass of water with breakfast</li>
+            <li>Warm chamomile or ginger herbal tea</li>
+            <li>Hydrating snack like watermelon or cucumber</li>
+          </ul>
+          <a href="/hydration" class="text-sm mt-2" style="display:inline-block;font-weight:700;">Track Water &rarr;</a>
+        </div></article>
+
+        <article class="card"><div class="card-body">
+          <h3>Relaxation</h3>
+          <ul style="padding-left:1.1rem;" class="text-sm text-muted">
+            <li>5 rounds of slow 4-6 breathing</li>
+            <li>Warm shower or heating pad for tension</li>
+            <li>Listen to calm music without multitasking</li>
+          </ul>
+        </div></article>
+
+        <article class="card"><div class="card-body">
+          <h3>Healthy Meals</h3>
+          <ul style="padding-left:1.1rem;" class="text-sm text-muted">
+            <li>Pair iron-rich foods with vitamin C fruits</li>
+            <li>Include warm, easy-to-digest soups or oats</li>
+            <li>Keep balanced snacks handy for busy days</li>
+          </ul>
+          <a href="/meals" class="text-sm mt-2" style="display:inline-block;font-weight:700;">Browse Meal Ideas &rarr;</a>
+        </div></article>
+
+        <article class="card"><div class="card-body">
+          <h3>Journaling</h3>
+          <ul style="padding-left:1.1rem;" class="text-sm text-muted">
+            <li>Note 3 things your body handled well today</li>
+            <li>Capture any physical or mood shifts</li>
+            <li>Write a short reminder for future cycles</li>
+          </ul>
+          <a href="/journal" class="text-sm mt-2" style="display:inline-block;font-weight:700;">Open Health Journal &rarr;</a>
+        </div></article>
+      </div>
+
+      <section class="card" style="max-width:760px;">
+        <div class="card-header">
+          <h3>Today's Self-Care Checklist</h3>
+          <button type="button" class="btn btn-primary btn-sm" onclick="saveSelfcareChecklist()">Save</button>
+        </div>
+        <div class="card-body">
+          <div class="checklist" id="selfcare-checklist"></div>
+        </div>
+      </section>
+
+      <div class="medical-disclaimer">
+        <strong>Wellness Note:</strong> These daily self-care suggestions are educational habits and are not medical treatments or guaranteed remedies.
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const DEFAULT_SELFCARE = [
+      'Drank enough water to feel comfortable',
+      'Ate a nourishing meal or snack',
+      'Took 5 minutes to stretch or step outside',
+      'Gave myself permission to rest when tired',
+      'Checked in with my mood or journal'
+    ];
+    let scItems = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      const notes = [
+        '“Progress looks different every week—gentle care still counts.”',
+        '“Listen closely to your energy before pushing harder.”',
+        '“Warmth, water, and patience go a long way.”'
+      ];
+      document.getElementById('selfcare-affirmation').textContent = notes[new Date().getDate() % notes.length];
+
+      try {
+        const res = await apiRequest('/wellness/checklist?type=daily-selfcare');
+        if (res.checklist && res.checklist.checklistItems?.length) {
+          scItems = res.checklist.checklistItems;
+        } else {
+          scItems = DEFAULT_SELFCARE.map(name => ({ name, checked: false }));
+        }
+      } catch (e) {
+        scItems = DEFAULT_SELFCARE.map(name => ({ name, checked: false }));
+      }
+      renderSelfcare();
+    });
+
+    function renderSelfcare() {
+      document.getElementById('selfcare-checklist').innerHTML = scItems.map((item, idx) => `
+        <div class="checklist-item ${item.checked ? 'checked' : ''}">
+          <label class="checklist-checkbox">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="scItems[${idx}].checked=!scItems[${idx}].checked;renderSelfcare();saveSelfcareChecklist(true);">
+            <span class="checklist-label">${escapeHtml(item.name)}</span>
+          </label>
+        </div>
+      `).join('');
+    }
+
+    window.saveSelfcareChecklist = async (silent = false) => {
+      try {
+        await apiRequest('/wellness/checklist', {
+          method: 'POST',
+          body: { type: 'daily-selfcare', checklistItems: scItems }
+        });
+        if (!silent) showToast('Self-care checklist saved!', 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    };
+  </script>
+</body>
+</html>

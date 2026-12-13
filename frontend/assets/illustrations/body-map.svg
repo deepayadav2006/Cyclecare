@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 480" fill="none">
+  <!-- Tasteful anatomical outline for Body Map -->
+  <!-- Silhouette guide -->
+  <path d="M130 22C148 22 162 36 162 56C162 72 152 86 138 90V104C168 108 192 122 198 152L214 238C216 248 206 254 198 246L182 174L178 226C178 242 186 258 186 278C186 294 180 308 176 322L168 446C167 458 152 458 148 446L134 328H126L112 446C108 458 93 458 92 446L84 322C80 308 74 294 74 278C74 258 82 242 82 226L78 174L62 246C54 254 44 248 46 238L62 152C68 122 92 108 122 104V90C108 86 98 72 98 56C98 36 112 22 130 22Z" fill="#FFF5F8" stroke="#886779" stroke-width="1.8"/>
+
+  <!-- Interactive zones -->
+  <ellipse id="head" class="body-zone" data-area="head" cx="130" cy="54" rx="28" ry="30"/>
+  <path id="breasts" class="body-zone" data-area="breasts" d="M88 144C88 130 172 130 172 144V176C172 188 148 190 130 184C112 190 88 188 88 176V144Z"/>
+  <rect id="upper-abdomen" class="body-zone" data-area="upper-abdomen" x="92" y="192" width="76" height="40" rx="14"/>
+  <path id="lower-abdomen" class="body-zone" data-area="lower-abdomen" d="M88 238H172L178 286C160 300 100 300 82 286L88 238Z"/>
+  <rect id="lower-back" class="body-zone" data-area="lower-back" x="196" y="264" width="52" height="44" rx="12"/>
+  <path id="legs" class="body-zone" data-area="legs" d="M86 322H124L112 442H94L86 322ZM136 322H174L166 442H148L136 322Z"/>
+  <text x="222" y="256" text-anchor="middle" font-size="10" fill="#886779" font-family="Nunito, sans-serif">Lower Back</text>
+</svg>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Tracker — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Emotional Wellbeing</span>
+          <h1>Mood Tracker</h1>
+          <p>Check in with your emotional shifts and observe patterns over time.</p>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <section class="card">
+          <div class="card-header"><h3>How Are You Feeling Today?</h3></div>
+          <div class="card-body">
+            <form id="mood-form">
+              <div class="form-group">
+                <label class="form-label">Select Your Mood</label>
+                <div class="mood-grid" id="mood-selector-grid">
+                  <button type="button" class="mood-option" data-mood="happy"><span class="mood-emoji">😊</span>Happy</button>
+                  <button type="button" class="mood-option" data-mood="calm"><span class="mood-emoji">😌</span>Calm</button>
+                  <button type="button" class="mood-option" data-mood="anxious"><span class="mood-emoji">😰</span>Anxious</button>
+                  <button type="button" class="mood-option" data-mood="sad"><span class="mood-emoji">😢</span>Sad</button>
+                  <button type="button" class="mood-option" data-mood="irritable"><span class="mood-emoji">😤</span>Irritable</button>
+                  <button type="button" class="mood-option" data-mood="energetic"><span class="mood-emoji">⚡</span>Energetic</button>
+                  <button type="button" class="mood-option" data-mood="tired"><span class="mood-emoji">😴</span>Tired</button>
+                  <button type="button" class="mood-option" data-mood="neutral"><span class="mood-emoji">😐</span>Neutral</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="mood-date" class="form-label">Date</label>
+                <input type="date" id="mood-date" class="form-input" required>
+              </div>
+
+              <div class="form-group">
+                <label for="mood-notes" class="form-label">Reflection Notes</label>
+                <textarea id="mood-notes" class="form-textarea" placeholder="What influenced your mood today?"></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full">Save Mood Entry</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header"><h3>Mood Distribution</h3></div>
+          <div class="card-body">
+            <div class="chart-container" id="mood-chart-wrap">
+              <canvas id="moodChart"></canvas>
+            </div>
+            <p class="text-sm text-muted text-center mt-2" id="mood-top-summary"></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="card mt-4">
+        <div class="card-header"><h3>Mood History</h3></div>
+        <div class="card-body" id="mood-history-list">
+          <div class="spinner"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let selectedMood = '';
+    let moodChartInstance = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+      document.getElementById('mood-date').value = toInputDate();
+
+      document.querySelectorAll('#mood-selector-grid .mood-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedMood = btn.getAttribute('data-mood');
+          document.querySelectorAll('#mood-selector-grid .mood-option').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        });
+      });
+
+      document.getElementById('mood-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!selectedMood) { showToast('Please choose a mood.', 'error'); return; }
+        try {
+          await apiRequest('/wellness/mood', {
+            method: 'POST',
+            body: {
+              date: document.getElementById('mood-date').value,
+              mood: selectedMood,
+              moodNotes: document.getElementById('mood-notes').value.trim()
+            }
+          });
+          showToast('Mood saved!', 'success');
+          document.getElementById('mood-notes').value = '';
+          selectedMood = '';
+          document.querySelectorAll('#mood-selector-grid .mood-option').forEach(b => b.classList.remove('active'));
+          loadMoods();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      await loadMoods();
+    });
+
+    async function loadMoods() {
+      try {
+        const res = await apiRequest('/wellness/mood?limit=60');
+        const moods = res.moods || [];
+        renderMoodHistory(moods);
+        renderMoodChart(moods);
+      } catch (err) {
+        document.getElementById('mood-history-list').innerHTML = `<p class="text-muted text-sm">Could not load mood history.</p>`;
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderMoodHistory(moods) {
+      const box = document.getElementById('mood-history-list');
+      if (moods.length === 0) {
+        box.innerHTML = `
+          <div class="empty-state">
+            <img src="/assets/illustrations/girl-empty.svg" alt="Empty moods">
+            <h4>No Mood Check-Ins Yet</h4>
+            <p>Tap a mood above to start observing emotional trends across your cycle.</p>
+          </div>
+        `;
+        return;
+      }
+      box.innerHTML = moods.map(m => {
+        const info = MOOD_MAP[m.mood] || { emoji: '💭', label: m.mood };
+        return `
+          <div class="flex-between" style="padding:0.8rem 0; border-bottom:1px solid var(--border-soft);">
+            <div>
+              <strong>${info.emoji} ${escapeHtml(info.label)}</strong>
+              <span class="text-xs text-muted" style="margin-left:0.5rem;">${formatDate(m.date)}</span>
+              ${m.moodNotes ? `<p class="text-sm text-muted mt-1">${escapeHtml(m.moodNotes)}</p>` : ''}
+            </div>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteMood('${m._id}')">Delete</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMoodChart(moods) {
+      const wrap = document.getElementById('mood-chart-wrap');
+      const summary = document.getElementById('mood-top-summary');
+      if (moods.length === 0) {
+        summary.textContent = 'Log at least one mood entry to visualize your mood patterns.';
+        return;
+      }
+      const counts = {};
+      moods.forEach(m => { counts[m.mood] = (counts[m.mood] || 0) + 1; });
+      const labels = Object.keys(counts).map(k => (MOOD_MAP[k] ? MOOD_MAP[k].label : k));
+      const values = Object.values(counts);
+      const topKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+      summary.textContent = `Most frequent mood: ${(MOOD_MAP[topKey]?.label || topKey)} (${counts[topKey]} entries)`;
+
+      if (typeof Chart === 'undefined') return;
+      if (moodChartInstance) moodChartInstance.destroy();
+      const ctx = document.getElementById('moodChart').getContext('2d');
+      moodChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: ['#C2185B', '#E91E63', '#F48FB1', '#4A2436', '#886779', '#F06292', '#FCE4EC', '#AD1457'],
+            borderWidth: 2,
+            borderColor: '#FFFFFF'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } }
+        }
+      });
+    }
+
+    window.deleteMood = async (id) => {
+      try {
+        await apiRequest(`/wellness/mood/${id}`, { method: 'DELETE' });
+        showToast('Mood deleted.', 'success');
+        loadMoods();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>

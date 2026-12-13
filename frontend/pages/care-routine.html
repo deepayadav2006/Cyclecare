@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Care Routine — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Daily Rhythm</span>
+          <h1>Personal Care Routine</h1>
+          <p>Customize and save routines for period days, non-period days, mornings, and evenings.</p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveCurrentRoutine()">Save Routine</button>
+      </div>
+
+      <div class="tabs" id="routine-tabs">
+        <button type="button" class="tab-btn active" data-routine="routine-period">Period Days</button>
+        <button type="button" class="tab-btn" data-routine="routine-nonperiod">Non-Period Days</button>
+        <button type="button" class="tab-btn" data-routine="routine-morning">Morning Routine</button>
+        <button type="button" class="tab-btn" data-routine="routine-evening">Evening Routine</button>
+      </div>
+
+      <section class="card" style="max-width:760px;">
+        <div class="card-header">
+          <h3 id="routine-title">Period Days Routine</h3>
+          <span class="text-sm text-muted" id="routine-progress">0 / 0 done</span>
+        </div>
+        <div class="card-body">
+          <form id="add-routine-item-form" class="flex-row mb-3">
+            <input type="text" id="new-routine-item" class="form-input" placeholder="Add a personal care step..." required>
+            <button type="submit" class="btn btn-soft">Add Step</button>
+          </form>
+          <div class="checklist" id="routine-checklist">
+            <div class="spinner"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const DEFAULTS = {
+      'routine-period': [
+        { name: 'Drink warm water or herbal tea', checked: false },
+        { name: 'Use a warm compress if feeling crampy', checked: false },
+        { name: 'Change menstrual product on schedule', checked: false },
+        { name: '5 minutes of gentle stretching', checked: false },
+        { name: 'Prioritize an early bedtime', checked: false }
+      ],
+      'routine-nonperiod': [
+        { name: '20–30 minutes of movement you enjoy', checked: false },
+        { name: 'Balanced nourishing meals & hydration', checked: false },
+        { name: 'Quick mood & energy check-in', checked: false },
+        { name: 'Restock emergency pouch if needed', checked: false }
+      ],
+      'routine-morning': [
+        { name: 'Drink a glass of water after waking', checked: false },
+        { name: 'Light neck and shoulder stretch', checked: false },
+        { name: 'Nourishing breakfast', checked: false },
+        { name: 'Gentle facial skincare & SPF', checked: false }
+      ],
+      'routine-evening': [
+        { name: 'Put screens away 30 min before sleep', checked: false },
+        { name: 'Warm shower or cozy tea', checked: false },
+        { name: 'Write a short Health Journal note', checked: false },
+        { name: 'Prepare comfortable sleep environment', checked: false }
+      ]
+    };
+    const TITLES = {
+      'routine-period': 'Period Days Routine',
+      'routine-nonperiod': 'Non-Period Days Routine',
+      'routine-morning': 'Morning Routine',
+      'routine-evening': 'Evening Routine'
+    };
+
+    let activeKey = 'routine-period';
+    let items = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      document.querySelectorAll('#routine-tabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeKey = btn.getAttribute('data-routine');
+          document.querySelectorAll('#routine-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('routine-title').textContent = TITLES[activeKey];
+          loadRoutine();
+        });
+      });
+
+      document.getElementById('add-routine-item-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-routine-item');
+        const val = input.value.trim();
+        if (!val) return;
+        items.push({ name: val, checked: false });
+        input.value = '';
+        renderRoutine();
+        saveCurrentRoutine(true);
+      });
+
+      await loadRoutine();
+    });
+
+    async function loadRoutine() {
+      const box = document.getElementById('routine-checklist');
+      box.innerHTML = '<div class="spinner"></div>';
+      try {
+        const res = await apiRequest(`/wellness/checklist?type=${encodeURIComponent(activeKey)}`);
+        if (res.checklist && res.checklist.checklistItems && res.checklist.checklistItems.length > 0) {
+          items = res.checklist.checklistItems;
+        } else {
+          items = DEFAULTS[activeKey].map(x => ({ ...x }));
+        }
+        renderRoutine();
+      } catch (err) {
+        items = DEFAULTS[activeKey].map(x => ({ ...x }));
+        renderRoutine();
+      }
+    }
+
+    function renderRoutine() {
+      const done = items.filter(i => i.checked).length;
+      document.getElementById('routine-progress').textContent = `${done} / ${items.length} done`;
+      const box = document.getElementById('routine-checklist');
+      if (items.length === 0) {
+        box.innerHTML = `<p class="text-sm text-muted">No steps yet. Add your own above.</p>`;
+        return;
+      }
+      box.innerHTML = items.map((item, idx) => `
+        <div class="checklist-item ${item.checked ? 'checked' : ''}">
+          <label class="checklist-checkbox">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleRoutineItem(${idx})">
+            <span class="checklist-label">${escapeHtml(item.name)}</span>
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="removeRoutineItem(${idx})" aria-label="Remove">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    window.toggleRoutineItem = (idx) => {
+      items[idx].checked = !items[idx].checked;
+      renderRoutine();
+      saveCurrentRoutine(true);
+    };
+
+    window.removeRoutineItem = (idx) => {
+      items.splice(idx, 1);
+      renderRoutine();
+      saveCurrentRoutine(true);
+    };
+
+    window.saveCurrentRoutine = async (silent = false) => {
+      try {
+        await apiRequest('/wellness/checklist', {
+          method: 'POST',
+          body: { type: activeKey, checklistItems: items }
+        });
+        if (!silent) showToast('Routine saved!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>

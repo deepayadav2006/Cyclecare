@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Period Tracker — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Cycle Tracking</span>
+          <h1>Period Tracker</h1>
+          <p>Log your period dates, flow levels, and cycle preferences.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" id="open-settings-btn">Cycle Length Settings</button>
+      </div>
+
+      <!-- Cycle Stats & Estimate -->
+      <div class="grid-3 mb-4">
+        <div class="stat-card">
+          <span class="stat-label">Current Cycle Day</span>
+          <div class="stat-value" id="tracker-cycle-day">—</div>
+          <span class="stat-meta" id="tracker-phase">No cycles logged yet</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Estimated Next Period</span>
+          <div class="stat-value" id="tracker-next-date" style="font-size:1.35rem;">—</div>
+          <span class="stat-meta" id="tracker-confidence">Estimate only — cycles vary</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Recorded Averages</span>
+          <div class="stat-value" id="tracker-avg-cycle" style="font-size:1.35rem;">—</div>
+          <span class="stat-meta" id="tracker-total-count">0 periods recorded</span>
+        </div>
+      </div>
+
+      <div class="medical-disclaimer mb-4">
+        <strong>About Estimates:</strong> Estimated dates are calculated from your past entries and typical cycle setting. Menstrual cycles naturally vary due to stress, sleep, travel, and health—CycleCare estimates are not medical guarantees.
+      </div>
+
+      <div class="dashboard-grid">
+        <!-- Log Period Form -->
+        <section class="card">
+          <div class="card-header"><h3>Log a Period</h3></div>
+          <div class="card-body">
+            <form id="cycle-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="startDate" class="form-label">Start Date *</label>
+                  <input type="date" id="startDate" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label for="endDate" class="form-label">End Date <span class="text-xs text-muted">(Optional)</span></label>
+                  <input type="date" id="endDate" class="form-input">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="flowLevel" class="form-label">Overall Flow Level</label>
+                <select id="flowLevel" class="form-select">
+                  <option value="spotting">Spotting</option>
+                  <option value="light">Light</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="heavy">Heavy</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Accompanying Symptoms</label>
+                <div class="chip-group" id="cycle-symptom-chips">
+                  <button type="button" class="symptom-chip" data-sym="Cramps">Cramps</button>
+                  <button type="button" class="symptom-chip" data-sym="Fatigue">Fatigue</button>
+                  <button type="button" class="symptom-chip" data-sym="Bloating">Bloating</button>
+                  <button type="button" class="symptom-chip" data-sym="Headache">Headache</button>
+                  <button type="button" class="symptom-chip" data-sym="Back pain">Back pain</button>
+                  <button type="button" class="symptom-chip" data-sym="Mood shift">Mood shift</button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="cycleNotes" class="form-label">Notes</label>
+                <textarea id="cycleNotes" class="form-textarea" placeholder="Any observations about flow, comfort, or energy..."></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-full" id="save-cycle-btn">Save Period Entry</button>
+            </form>
+          </div>
+        </section>
+
+        <!-- Period History -->
+        <section class="card">
+          <div class="card-header"><h3>Period History</h3></div>
+          <div class="card-body" id="cycles-list-container">
+            <div class="spinner"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Cycle Modal -->
+  <div id="edit-cycle-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Edit Period Entry</h3>
+        <button type="button" class="modal-close" onclick="closeModal('edit-cycle-modal')">&times;</button>
+      </div>
+      <form id="edit-cycle-form">
+        <div class="modal-body">
+          <input type="hidden" id="edit-cycle-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit-startDate" class="form-label">Start Date</label>
+              <input type="date" id="edit-startDate" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label for="edit-endDate" class="form-label">End Date</label>
+              <input type="date" id="edit-endDate" class="form-input">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-flowLevel" class="form-label">Flow Level</label>
+            <select id="edit-flowLevel" class="form-select">
+              <option value="spotting">Spotting</option>
+              <option value="light">Light</option>
+              <option value="medium">Medium</option>
+              <option value="heavy">Heavy</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-notes" class="form-label">Notes</label>
+            <textarea id="edit-notes" class="form-textarea"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('edit-cycle-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Cycle Length Settings</h3>
+        <button type="button" class="modal-close" onclick="closeModal('settings-modal')">&times;</button>
+      </div>
+      <form id="settings-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="setting-cycleLength" class="form-label">Typical Cycle Length (20–45 days)</label>
+            <input type="number" id="setting-cycleLength" class="form-input" min="20" max="45" required>
+            <p class="form-hint">Used as a baseline before you have 3+ logged cycles.</p>
+          </div>
+          <div class="form-group">
+            <label for="setting-periodLength" class="form-label">Typical Period Duration (1–10 days)</label>
+            <input type="number" id="setting-periodLength" class="form-input" min="1" max="10" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" onclick="closeModal('settings-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let allCycles = [];
+    let selectedSymptoms = new Set();
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      document.getElementById('startDate').value = toInputDate();
+
+      document.querySelectorAll('#cycle-symptom-chips .symptom-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const sym = chip.getAttribute('data-sym');
+          if (selectedSymptoms.has(sym)) {
+            selectedSymptoms.delete(sym);
+            chip.classList.remove('active');
+          } else {
+            selectedSymptoms.add(sym);
+            chip.classList.add('active');
+          }
+        });
+      });
+
+      document.getElementById('open-settings-btn').addEventListener('click', async () => {
+        try {
+          const res = await apiRequest('/auth/profile');
+          document.getElementById('setting-cycleLength').value = res.user.cycleLength || 28;
+          document.getElementById('setting-periodLength').value = res.user.periodLength || 5;
+          openModal('settings-modal');
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('settings-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+          await apiRequest('/auth/profile', {
+            method: 'PUT',
+            body: {
+              cycleLength: document.getElementById('setting-cycleLength').value,
+              periodLength: document.getElementById('setting-periodLength').value
+            }
+          });
+          closeModal('settings-modal');
+          showToast('Cycle settings updated.', 'success');
+          loadTrackerData();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      document.getElementById('cycle-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        if (!startDate) { showToast('Start date is required.', 'error'); return; }
+        if (endDate && endDate < startDate) {
+          showToast('End date cannot be earlier than start date.', 'error');
+          return;
+        }
+
+        const btn = document.getElementById('save-cycle-btn');
+        btn.disabled = true;
+        try {
+          await apiRequest('/cycles', {
+            method: 'POST',
+            body: {
+              startDate,
+              endDate: endDate || undefined,
+              flowLevel: document.getElementById('flowLevel').value,
+              symptoms: Array.from(selectedSymptoms),
+              notes: document.getElementById('cycleNotes').value.trim()
+            }
+          });
+          showToast('Period recorded successfully!', 'success');
+          document.getElementById('cycle-form').reset();
+          document.getElementById('startDate').value = toInputDate();
+          selectedSymptoms.clear();
+          document.querySelectorAll('#cycle-symptom-chips .symptom-chip').forEach(c => c.classList.remove('active'));
+          loadTrackerData();
+        } catch (err) {
+          showToast(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('edit-cycle-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('edit-cycle-id').value;
+        const startDate = document.getElementById('edit-startDate').value;
+        const endDate = document.getElementById('edit-endDate').value;
+        if (endDate && endDate < startDate) {
+          showToast('End date cannot be earlier than start date.', 'error');
+          return;
+        }
+        try {
+          await apiRequest(`/cycles/${id}`, {
+            method: 'PUT',
+            body: {
+              startDate,
+              endDate: endDate || undefined,
+              flowLevel: document.getElementById('edit-flowLevel').value,
+              notes: document.getElementById('edit-notes').value
+            }
+          });
+          closeModal('edit-cycle-modal');
+          showToast('Period updated.', 'success');
+          loadTrackerData();
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+
+      await loadTrackerData();
+    });
+
+    async function loadTrackerData() {
+      try {
+        const [cyclesRes, predRes] = await Promise.all([
+          apiRequest('/cycles'),
+          apiRequest('/cycles/prediction')
+        ]);
+        allCycles = cyclesRes.cycles || [];
+        const p = predRes.prediction;
+
+        document.getElementById('tracker-total-count').textContent = `${allCycles.length} period${allCycles.length === 1 ? '' : 's'} recorded`;
+        if (p) {
+          document.getElementById('tracker-cycle-day').textContent = `Day ${p.currentCycleDay}`;
+          document.getElementById('tracker-phase').textContent = PHASE_LABELS[p.currentPhase] || p.currentPhase;
+          document.getElementById('tracker-next-date').textContent = formatDate(p.nextPeriodDate);
+          document.getElementById('tracker-confidence').textContent = `Estimate (${p.confidence} confidence — cycles vary)`;
+          document.getElementById('tracker-avg-cycle').textContent = `${p.avgCycleLength}d / ${p.avgPeriodLength}d`;
+        } else {
+          document.getElementById('tracker-cycle-day').textContent = '—';
+          document.getElementById('tracker-next-date').textContent = '—';
+          document.getElementById('tracker-avg-cycle').textContent = `${predRes.settings?.cycleLength || 28}d baseline`;
+        }
+
+        renderCyclesList();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderCyclesList() {
+      const container = document.getElementById('cycles-list-container');
+      if (allCycles.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <img src="/assets/illustrations/girl-empty.svg" alt="No period records">
+            <h4>No Periods Recorded Yet</h4>
+            <p>Use the form to add your first period start date and build your personal cycle history.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = allCycles.map(c => `
+        <div class="card mb-2" style="box-shadow:none;">
+          <div class="card-body" style="padding:1rem 1.15rem;">
+            <div class="flex-between">
+              <div>
+                <strong>${formatDate(c.startDate)}</strong>
+                ${c.endDate ? ` &rarr; ${formatDate(c.endDate)}` : ' <span class="text-xs text-muted">(Ongoing / end not set)</span>'}
+              </div>
+              <span class="badge flow-badge-${escapeHtml(c.flowLevel)}">${escapeHtml(c.flowLevel)}</span>
+            </div>
+            <div class="text-sm text-muted mt-1">
+              ${c.periodLength ? `Duration: ${c.periodLength} day(s) &middot; ` : ''}
+              ${c.cycleLength ? `Cycle length: ${c.cycleLength} days` : ''}
+            </div>
+            ${c.symptoms && c.symptoms.length ? `<div class="chip-group mt-2">${c.symptoms.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('')}</div>` : ''}
+            ${c.notes ? `<p class="text-sm mt-2">${escapeHtml(c.notes)}</p>` : ''}
+            <div class="flex-row mt-2">
+              <button type="button" class="btn btn-ghost btn-sm" onclick="openEditModal('${c._id}')">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="deleteCycle('${c._id}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.openEditModal = (id) => {
+      const c = allCycles.find(x => x._id === id);
+      if (!c) return;
+      document.getElementById('edit-cycle-id').value = c._id;
+      document.getElementById('edit-startDate').value = formatDate(c.startDate, 'iso');
+      document.getElementById('edit-endDate').value = c.endDate ? formatDate(c.endDate, 'iso') : '';
+      document.getElementById('edit-flowLevel').value = c.flowLevel || 'medium';
+      document.getElementById('edit-notes').value = c.notes || '';
+      openModal('edit-cycle-modal');
+    };
+
+    window.deleteCycle = async (id) => {
+      if (!confirm('Delete this period entry?')) return;
+      try {
+        await apiRequest(`/cycles/${id}`, { method: 'DELETE' });
+        showToast('Period entry deleted.', 'success');
+        loadTrackerData();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+  </script>
+</body>
+</html>

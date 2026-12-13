@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 440" fill="none">
+  <defs>
+    <linearGradient id="bgWash" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCE4EC"/>
+      <stop offset="100%" stop-color="#FFF5F8"/>
+    </linearGradient>
+  </defs>
+  <!-- Soft organic backdrop -->
+  <path d="M85 88C135 28 245 18 332 64C418 110 432 222 394 314C356 406 232 424 142 384C52 344 35 148 85 88Z" fill="url(#bgWash)"/>
+  <circle cx="366" cy="96" r="24" fill="#FCE4EC" stroke="#F0D9E3" stroke-width="1.5"/>
+  <circle cx="92" cy="312" r="14" fill="#FCE4EC"/>
+  <!-- Botanical stems -->
+  <path d="M98 296C94 246 106 205 130 172" stroke="#C2185B" stroke-width="2" stroke-linecap="round"/>
+  <path d="M104 252C82 244 74 228 80 214C96 218 108 232 104 252Z" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.6"/>
+  <path d="M113 218C134 214 146 198 140 184C125 186 112 200 113 218Z" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.6"/>
+  <path d="M350 320C362 276 358 230 338 192" stroke="#886779" stroke-width="1.8" stroke-linecap="round"/>
+  <ellipse cx="362" cy="252" rx="14" ry="8" transform="rotate(-24 362 252)" fill="#FFF5F8" stroke="#886779" stroke-width="1.5"/>
+  <ellipse cx="338" cy="225" rx="13" ry="7" transform="rotate(25 338 225)" fill="#FFF5F8" stroke="#886779" stroke-width="1.5"/>
+
+  <!-- Character back hair -->
+  <path d="M180 144C164 176 164 236 174 274C198 286 266 286 290 274C302 236 300 174 282 142C264 112 198 112 180 144Z" fill="#4A2436"/>
+  <!-- Shoulders / sweater -->
+  <path d="M150 374C154 316 176 266 232 266C288 266 310 316 314 374H150Z" fill="#C2185B"/>
+  <path d="M198 268C212 288 252 288 266 268" stroke="#FCE4EC" stroke-width="2.5" fill="none"/>
+  <!-- Neck -->
+  <rect x="218" y="230" width="28" height="44" rx="14" fill="#F6D5C6"/>
+  <path d="M218 248C228 256 238 256 246 248" stroke="#E0B6A4" stroke-width="1.8" fill="none"/>
+  <!-- Face -->
+  <path d="M186 162C186 130 278 130 278 162V194C278 224 256 244 232 244C208 244 186 224 186 194V162Z" fill="#F8DDD0"/>
+  <!-- Soft blush cheeks -->
+  <ellipse cx="204" cy="198" rx="9" ry="5" fill="#E91E63" fill-opacity="0.18"/>
+  <ellipse cx="260" cy="198" rx="9" ry="5" fill="#E91E63" fill-opacity="0.18"/>
+  <!-- Eyes & peaceful smile -->
+  <path d="M204 182C208 178 216 178 220 182" stroke="#4A2436" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M244 182C248 178 256 178 260 182" stroke="#4A2436" stroke-width="2.3" stroke-linecap="round"/>
+  <path d="M202 170C208 166 216 166 221 169" stroke="#4A2436" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M243 169C248 166 256 166 262 170" stroke="#4A2436" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M232 186V198C232 200 235 201 237 200" stroke="#D9A896" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M220 212C227 219 237 219 244 212" stroke="#4A2436" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Front hair / bangs & hair clip -->
+  <path d="M184 166C184 128 214 114 236 116C262 118 282 134 282 168C272 146 256 138 236 142C214 146 196 150 184 166Z" fill="#4A2436"/>
+  <rect x="262" y="142" width="14" height="5" rx="2.5" transform="rotate(24 262 142)" fill="#E91E63"/>
+
+  <!-- Hands holding a warm ceramic cup & small notebook -->
+  <rect x="172" y="320" width="120" height="54" rx="10" fill="#FFFFFF" stroke="#F0D9E3" stroke-width="1.8"/>
+  <path d="M208 320V374" stroke="#F0D9E3" stroke-width="1.5"/>
+  <path d="M228 338C232 332 242 332 246 338C250 332 260 332 264 338C268 345 256 355 246 361C236 355 224 345 228 338Z" fill="#FCE4EC" stroke="#C2185B" stroke-width="1.4"/>
+  <!-- Cup -->
+  <rect x="280" y="308" width="44" height="44" rx="8" fill="#FFF5F8" stroke="#4A2436" stroke-width="1.8"/>
+  <path d="M324 320H332C337 320 339 324 339 330C339 336 337 340 332 340H324" stroke="#4A2436" stroke-width="1.8" fill="none"/>
+  <path d="M294 294C292 288 298 282 296 276" stroke="#C2185B" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M308 296C306 290 312 284 310 278" stroke="#C2185B" stroke-width="1.8" stroke-linecap="round"/>
+  <!-- Hands -->
+  <ellipse cx="182" cy="346" rx="13" ry="10" fill="#F8DDD0"/>
+  <ellipse cx="284" cy="338" rx="12" ry="10" fill="#F8DDD0"/>
+</svg>

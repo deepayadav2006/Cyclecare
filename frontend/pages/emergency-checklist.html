@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Period Emergency Checklist — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Situation Readiness</span>
+          <h1>Period Emergency Checklist</h1>
+          <p>Tailored checklists for school, college, office, travel, and home.</p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveChecklist()">Save Checklist</button>
+      </div>
+
+      <div class="tabs" id="env-tabs">
+        <button type="button" class="tab-btn active" data-env="checklist-school">School</button>
+        <button type="button" class="tab-btn" data-env="checklist-college">College</button>
+        <button type="button" class="tab-btn" data-env="checklist-office">Office</button>
+        <button type="button" class="tab-btn" data-env="checklist-travel">Travel</button>
+        <button type="button" class="tab-btn" data-env="checklist-home">Home</button>
+      </div>
+
+      <section class="card" style="max-width:760px;">
+        <div class="card-header">
+          <h3 id="env-title">School Checklist</h3>
+          <span class="badge" id="env-progress">0 / 0</span>
+        </div>
+        <div class="card-body">
+          <form id="add-env-form" class="flex-row mb-3">
+            <input type="text" id="new-env-item" class="form-input" placeholder="Add an item for this setting..." required>
+            <button type="submit" class="btn btn-soft">Add</button>
+          </form>
+          <div class="checklist" id="env-checklist"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const ENV_DEFAULTS = {
+      'checklist-school': ['Discreet pouch with 3–4 pads/tampons', 'Spare underwear in backpack', 'Tissues & unscented wipes', 'Refillable water bottle', 'Dark cardigan or jacket', 'Note/pass info for nurse if needed'],
+      'checklist-college': ['Period products in tote & dorm drawer', 'Spare leggings/underwear', 'Pain relief & portable heat patch', 'Water bottle & light snack', 'Campus health center hours saved'],
+      'checklist-office': ['Desk drawer supply of preferred products', 'Spare underwear & dark wrap/blazer', 'Herbal tea bags & water bottle', 'Adhesive heat patch for desk days', 'Wipes & disposal pouch'],
+      'checklist-travel': ['Double usual product quantity in carry-on', 'Wipes, hand sanitizer & disposal bags', 'Comfortable dark travel bottoms', 'Reusable cup + mild cleanser (if used)', 'Prescriptions & doctor info if traveling far'],
+      'checklist-home': ['Restocked pads, tampons, or period underwear', 'Heating pad or hot water bottle', 'Cozy loungewear & fresh bedding', 'Hydrating drinks & easy meals prepped']
+    };
+    const ENV_NAMES = {
+      'checklist-school': 'School Checklist',
+      'checklist-college': 'College Checklist',
+      'checklist-office': 'Office Checklist',
+      'checklist-travel': 'Travel Checklist',
+      'checklist-home': 'Home Checklist'
+    };
+
+    let activeEnv = 'checklist-school';
+    let envItems = [];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      document.querySelectorAll('#env-tabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeEnv = btn.getAttribute('data-env');
+          document.querySelectorAll('#env-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('env-title').textContent = ENV_NAMES[activeEnv];
+          loadEnvChecklist();
+        });
+      });
+
+      document.getElementById('add-env-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('new-env-item');
+        const val = input.value.trim();
+        if (!val) return;
+        envItems.push({ name: val, checked: false });
+        input.value = '';
+        renderEnvChecklist();
+        saveChecklist(true);
+      });
+
+      await loadEnvChecklist();
+    });
+
+    async function loadEnvChecklist() {
+      try {
+        const res = await apiRequest(`/wellness/checklist?type=${encodeURIComponent(activeEnv)}`);
+        if (res.checklist && res.checklist.checklistItems && res.checklist.checklistItems.length > 0) {
+          envItems = res.checklist.checklistItems;
+        } else {
+          envItems = ENV_DEFAULTS[activeEnv].map(name => ({ name, checked: false }));
+        }
+      } catch (err) {
+        envItems = ENV_DEFAULTS[activeEnv].map(name => ({ name, checked: false }));
+      }
+      renderEnvChecklist();
+    }
+
+    function renderEnvChecklist() {
+      const done = envItems.filter(i => i.checked).length;
+      document.getElementById('env-progress').textContent = `${done} / ${envItems.length}`;
+      document.getElementById('env-checklist').innerHTML = envItems.map((item, idx) => `
+        <div class="checklist-item ${item.checked ? 'checked' : ''}">
+          <label class="checklist-checkbox">
+            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleEnv(${idx})">
+            <span class="checklist-label">${escapeHtml(item.name)}</span>
+          </label>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="removeEnv(${idx})">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    window.toggleEnv = (idx) => { envItems[idx].checked = !envItems[idx].checked; renderEnvChecklist(); saveChecklist(true); };
+    window.removeEnv = (idx) => { envItems.splice(idx, 1); renderEnvChecklist(); saveChecklist(true); };
+    window.saveChecklist = async (silent = false) => {
+      try {
+        await apiRequest('/wellness/checklist', {
+          method: 'POST',
+          body: { type: activeEnv, checklistItems: envItems }
+        });
+        if (!silent) showToast('Checklist saved!', 'success');
+      } catch (err) { showToast(err.message, 'error'); }
+    };
+  </script>
+</body>
+</html>

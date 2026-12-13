@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cycle Story — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Chronological Timeline</span>
+          <h1>Cycle Story</h1>
+          <p>Your recorded periods, symptoms, moods, exercises, and journal moments in one unified stream.</p>
+        </div>
+        <select id="story-filter" class="form-select" style="max-width:190px;">
+          <option value="all">All Activity</option>
+          <option value="cycle">Periods</option>
+          <option value="symptom">Symptoms</option>
+          <option value="mood">Moods</option>
+          <option value="journal">Journal Notes</option>
+          <option value="exercise">Exercises</option>
+        </select>
+      </div>
+
+      <div id="timeline-container">
+        <div class="spinner"></div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let timelineItems = [];
+    let visibleLimit = 25;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+
+      document.getElementById('story-filter').addEventListener('change', renderTimeline);
+
+      const [cRes, sRes, mRes, jRes, eRes] = await Promise.allSettled([
+        apiRequest('/cycles'),
+        apiRequest('/symptoms?limit=50'),
+        apiRequest('/wellness/mood?limit=50'),
+        apiRequest('/journals?limit=30'),
+        apiRequest('/wellness/exercise?limit=30')
+      ]);
+
+      if (cRes.status === 'fulfilled') {
+        (cRes.value.cycles || []).forEach(c => timelineItems.push({
+          type: 'cycle', date: new Date(c.startDate), color: '#C2185B',
+          title: `Period Started (${c.flowLevel} flow)`,
+          detail: c.notes || (c.periodLength ? `Duration: ${c.periodLength} days` : 'Logged in Period Tracker')
+        }));
+      }
+      if (sRes.status === 'fulfilled') {
+        (sRes.value.symptoms || []).forEach(s => timelineItems.push({
+          type: 'symptom', date: new Date(s.date), color: '#D97706',
+          title: `Symptoms: ${s.symptoms.map(x => `${x.name} (${x.severity}/5)`).join(', ')}`,
+          detail: s.notes || (s.bodyArea ? `Body area: ${s.bodyArea}` : '')
+        }));
+      }
+      if (mRes.status === 'fulfilled') {
+        (mRes.value.moods || []).forEach(m => {
+          const info = MOOD_MAP[m.mood] || { emoji: '💭', label: m.mood };
+          timelineItems.push({
+            type: 'mood', date: new Date(m.date), color: '#4D6B8A',
+            title: `Mood: ${info.emoji} ${info.label}`,
+            detail: m.moodNotes || ''
+          });
+        });
+      }
+      if (jRes.status === 'fulfilled') {
+        (jRes.value.entries || []).forEach(j => timelineItems.push({
+          type: 'journal', date: new Date(j.date), color: '#5C438A',
+          title: `Journal: ${j.title || 'Daily Reflection'}`,
+          detail: j.content.slice(0, 180) + (j.content.length > 180 ? '...' : '')
+        }));
+      }
+      if (eRes.status === 'fulfilled') {
+        (eRes.value.exercises || []).forEach(ex => timelineItems.push({
+          type: 'exercise', date: new Date(ex.date), color: '#2E7D5B',
+          title: `Completed Movement: ${ex.exerciseName || 'Gentle Exercise'}`,
+          detail: ex.exerciseDuration ? `${ex.exerciseDuration} minutes` : ''
+        }));
+      }
+
+      timelineItems.sort((a, b) => b.date - a.date);
+      renderTimeline();
+    });
+
+    function renderTimeline() {
+      const filter = document.getElementById('story-filter').value;
+      const box = document.getElementById('timeline-container');
+      const items = filter === 'all' ? timelineItems : timelineItems.filter(i => i.type === filter);
+
+      if (items.length === 0) {
+        box.innerHTML = `
+          <div class="empty-state">
+            <img src="/assets/illustrations/girl-empty.svg" alt="Empty timeline">
+            <h4>Your Cycle Story Starts Here</h4>
+            <p>As you log periods, symptoms, moods, movements, and journal notes, they weave together into a chronological story.</p>
+            <a href="/tracker" class="btn btn-primary btn-sm">Log a Period</a>
+          </div>
+        `;
+        return;
+      }
+
+      const slice = items.slice(0, visibleLimit);
+      box.innerHTML = `
+        <div class="timeline">
+          ${slice.map(item => `
+            <div class="timeline-item">
+              <div class="timeline-dot" style="background:${item.color};"></div>
+              <div class="timeline-content">
+                <div class="flex-between">
+                  <strong>${escapeHtml(item.title)}</strong>
+                  <span class="text-xs text-muted">${formatDate(item.date)}</span>
+                </div>
+                ${item.detail ? `<p class="text-sm text-muted mt-1">${escapeHtml(item.detail)}</p>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        ${items.length > visibleLimit ? `<div class="text-center mt-3"><button type="button" class="btn btn-soft" onclick="visibleLimit+=25;renderTimeline();">Load More</button></div>` : ''}
+      `;
+    }
+  </script>
+</body>
+</html>

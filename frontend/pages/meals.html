@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Meal Ideas — CycleCare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Serif+Display&family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar"></aside>
+    <main class="main-content">
+      <div class="page-header">
+        <div>
+          <span class="eyebrow">Nourishing Recipes</span>
+          <h1>Daily Meal Ideas</h1>
+          <p>Simple, comforting meals across breakfast, lunch, dinner, snacks, and vegetarian options.</p>
+        </div>
+      </div>
+
+      <div class="tabs" id="meal-tabs">
+        <button type="button" class="tab-btn active" data-cat="breakfast">Breakfast</button>
+        <button type="button" class="tab-btn" data-cat="lunch">Lunch</button>
+        <button type="button" class="tab-btn" data-cat="dinner">Dinner</button>
+        <button type="button" class="tab-btn" data-cat="snacks">Snacks</button>
+        <button type="button" class="tab-btn" data-cat="comfort">Comfort Food</button>
+        <button type="button" class="tab-btn" data-cat="vegetarian">Vegetarian</button>
+      </div>
+
+      <div class="grid-3" id="meals-grid"></div>
+
+      <div class="medical-disclaimer">
+        <strong>Note:</strong> Meal ideas are for everyday culinary inspiration. Consult a registered dietitian or clinician for personalized dietary plans.
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script>
+    const MEALS = [
+      { cat: 'breakfast', veg: true, name: 'Warm Berry & Chia Oats', desc: 'Comforting, slow-release morning bowl.', ingredients: ['1/2 cup rolled oats', '1 cup milk or oat milk', '1 tbsp chia seeds', 'Handful of berries', '1 tsp honey or maple'], steps: 'Simmer oats and milk for 5 minutes. Stir in chia seeds and top with fresh berries.', nutrition: 'Soluble fiber, omega-3s, and antioxidants.' },
+      { cat: 'breakfast', veg: true, name: 'Spinach & Herb Scrambled Eggs', desc: 'Savory protein-rich start to the day.', ingredients: ['2 eggs', '1 cup fresh baby spinach', '1 tsp olive oil', 'Whole-grain toast', 'Cherry tomatoes'], steps: 'Wilt spinach in olive oil, add whisked eggs, and fold gently until set. Serve with toast.', nutrition: 'Protein, iron, folate, and choline.' },
+      { cat: 'breakfast', veg: true, name: 'Banana Almond Smoothie Bowl', desc: 'Quick, hydrating blended breakfast.', ingredients: ['1 ripe banana', '1/2 cup Greek yogurt', '1 tbsp almond butter', 'Splash of milk', 'Pumpkin seeds'], steps: 'Blend banana, yogurt, and milk until thick. Top with almond butter and seeds.', nutrition: 'Potassium, calcium, and magnesium.' },
+      { cat: 'lunch', veg: true, name: 'Warm Red Lentil & Carrot Soup', desc: 'Soothing, iron-friendly midday bowl.', ingredients: ['1 cup red lentils', '1 chopped carrot', '1/2 onion', '1 tsp turmeric & cumin', '3 cups vegetable broth', 'Lemon wedge'], steps: 'Sauté onion and spices, add lentils, carrot, and broth. Simmer 20 minutes and finish with lemon.', nutrition: 'Plant iron + vitamin C from lemon for absorption.' },
+      { cat: 'lunch', veg: true, name: 'Quinoa & Roasted Veggie Bowl', desc: 'Balanced grains with colorful vegetables.', ingredients: ['1 cup cooked quinoa', 'Roasted zucchini & peppers', '1/2 avocado', 'Chickpeas', 'Lemon-tahini dressing'], steps: 'Layer warm quinoa with roasted vegetables, chickpeas, and sliced avocado; drizzle tahini.', nutrition: 'Complete plant protein, magnesium, and fiber.' },
+      { cat: 'lunch', veg: false, name: 'Herb Chicken & Greens Wrap', desc: 'Easy portable lunch for busy days.', ingredients: ['Whole-wheat tortilla', 'Grilled chicken strips', 'Mixed greens', 'Cucumber', '2 tbsp hummus'], steps: 'Spread hummus over tortilla, layer greens, cucumber, and chicken, then roll tightly.', nutrition: 'Lean protein, B vitamins, and complex carbs.' },
+      { cat: 'dinner', veg: false, name: 'Baked Salmon & Sweet Potato', desc: 'Omega-3 rich evening meal.', ingredients: ['1 salmon fillet', '1 medium sweet potato cubed', 'Broccoli florets', 'Olive oil, garlic, lemon'], steps: 'Roast sweet potato and broccoli at 200°C for 25 minutes; bake seasoned salmon for the last 12–15 minutes.', nutrition: 'Omega-3 fatty acids, vitamin D, and potassium.' },
+      { cat: 'dinner', veg: true, name: 'Coconut Chickpea & Spinach Curry', desc: 'Fragrant, comforting one-pot dinner.', ingredients: ['1 can chickpeas', '2 cups fresh spinach', '1/2 can coconut milk', 'Tomato puree', 'Ginger, garlic, curry powder'], steps: 'Simmer aromatics with tomato puree and coconut milk, stir in chickpeas for 10 min, then wilt spinach.', nutrition: 'Plant iron, folate, and warming spices.' },
+      { cat: 'snacks', veg: true, name: 'Apple Slices with Nut Butter', desc: 'Crisp fiber paired with healthy fats.', ingredients: ['1 crisp apple', '2 tbsp almond or peanut butter', 'Pinch of cinnamon'], steps: 'Slice apple and dip into nut butter dusted with cinnamon.', nutrition: 'Steady energy without sharp blood sugar spikes.' },
+      { cat: 'snacks', veg: true, name: 'Seed & Dark Chocolate Trail Mix', desc: 'Satisfying desk or bag snack.', ingredients: ['Pumpkin seeds', 'Almonds', 'Walnuts', 'Dark chocolate squares (70%)', 'Dried cranberries'], steps: 'Toss equal portions together in a reusable jar.', nutrition: 'Magnesium, zinc, and antioxidants.' },
+      { cat: 'comfort', veg: true, name: 'Ginger Chamomile Honey Tea & Toast', desc: 'Gentle warm comfort on crampy evenings.', ingredients: ['Chamomile tea bag', '2 slices fresh ginger', '1 tsp honey', 'Warm sourdough toast with butter'], steps: 'Steep ginger and chamomile in hot water for 5 minutes; enjoy alongside simple warm toast.', nutrition: 'Warm hydration and gentle digestion support.' },
+      { cat: 'comfort', veg: true, name: 'Creamy Pumpkin & Sweet Potato Mash', desc: 'Cozy, easily digestible comfort plate.', ingredients: ['1 sweet potato', '1/2 cup pumpkin puree', 'Splash of warm milk', 'Pinch of nutmeg & sea salt'], steps: 'Boil or steam sweet potato until soft, mash with pumpkin, warm milk, and nutmeg.', nutrition: 'Beta-carotene, potassium, and gentle complex carbs.' }
+    ];
+
+    let activeMealCat = 'breakfast';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await initAuthenticatedPage();
+      if (!user) return;
+      document.querySelectorAll('#meal-tabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeMealCat = btn.getAttribute('data-cat');
+          document.querySelectorAll('#meal-tabs .tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderMeals();
+        });
+      });
+      renderMeals();
+    });
+
+    function renderMeals() {
+      const items = activeMealCat === 'vegetarian' ? MEALS.filter(m => m.veg) : MEALS.filter(m => m.cat === activeMealCat);
+      document.getElementById('meals-grid').innerHTML = items.map(m => `
+        <article class="card">
+          <div class="card-body">
+            <div class="flex-between mb-1">
+              <span class="badge">${escapeHtml(m.cat)}</span>
+              ${m.veg ? '<span class="badge badge-success">Vegetarian</span>' : ''}
+            </div>
+            <h3>${escapeHtml(m.name)}</h3>
+            <p class="text-sm text-muted">${escapeHtml(m.desc)}</p>
+            <h4 class="mt-3" style="font-size:0.95rem;">Ingredients</h4>
+            <ul style="padding-left:1.1rem;" class="text-sm text-muted">
+              ${m.ingredients.map(i => `<li>${escapeHtml(i)}</li>`).join('')}
+            </ul>
+            <h4 class="mt-2" style="font-size:0.95rem;">Preparation</h4>
+            <p class="text-sm text-muted">${escapeHtml(m.steps)}</p>
+            <p class="text-xs text-accent mt-2" style="font-weight:700;">Highlights: ${escapeHtml(m.nutrition)}</p>
+          </div>
+        </article>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
