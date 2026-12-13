@@ -1,21 +1,12 @@
 {
   "name": "cyclecare",
   "version": "1.0.0",
-  "description": "CycleCare — Women's Period & Wellness Platform",
+  "description": "CycleCare - Cycle tracking and wellness app",
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
     "dev": "nodemon backend/server.js"
   },
-  "keywords": [
-    "menstrual",
-    "health",
-    "wellness",
-    "period",
-    "tracker"
-  ],
-  "author": "CycleCare",
-  "license": "ISC",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.6",
@@ -25,7 +16,8 @@
     "express-rate-limit": "^7.1.5",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.0.3",
+    "mongoose": "^8.0.0",
+    "morgan": "^1.10.0",
     "validator": "^13.11.0"
   },
   "devDependencies": {
